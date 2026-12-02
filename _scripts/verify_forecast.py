@@ -200,7 +200,7 @@ def svg_chart(leads):
 
 def report_rows(report):
     rows = "".join(
-        f'<tr><td>{r["date"]}</td>'
+        f'<tr><td>{r["date"][5:]}</td>'
         f'<td>{r["forecast"]["cloud"]:.0f}% / {r["forecast"]["wind"]:.0f} / {r["forecast"]["gust"]:.0f}</td>'
         f'<td>{r["actual"]["cloud"]:.0f}% / {r["actual"]["wind"]:.0f} / {r["actual"]["gust"]:.0f}</td>'
         f'<td>{"✅" if r["green_correct"] else "❌"}</td>'
@@ -265,7 +265,7 @@ def render_report_body(report):
 </table>
 <h2>Recent nights</h2>
 <p class="small">The latest verified nights. Forecast values are the final day-of forecast; actual values come from archived weather data.</p>
-<div class="card"><table class="recent-nights" style="width:100%"><tr><th style="min-width:3.5em">Night</th><th class="recent-nights__forecast" style="min-width:4.5em">Forecast<br>(cloud/wind/gust)</th><th style="min-width:8em">Actual</th><th>Green?</th><th>GO call</th><th style="min-width:2em">Cloud error</th></tr>
+<div class="card"><table class="recent-nights" style="width:100%"><tr><th style="min-width:2.5em">Night</th><th class="recent-nights__forecast" style="min-width:4.5em">Forecast<br>(cloud/wind/gust)</th><th style="min-width:8em">Actual</th><th>Green?</th><th>GO call</th><th style="min-width:2em">Cloud error</th></tr>
 {rows}
 </table></div>
 </div>'''
