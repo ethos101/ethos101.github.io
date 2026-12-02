@@ -245,7 +245,7 @@ th{{color:#9fb0e6;font-weight:600}}
 
 
 def main():
-    default_hist = os.path.expanduser("~/.local/share/skycheck/history")
+    default_hist = os.path.join(os.path.dirname(__file__), "history")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--history-dir", default=default_hist)
     ap.add_argument("--out-dir", default=None, help="defaults to --history-dir")
@@ -281,6 +281,13 @@ def main():
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
     write_html(html_path, report)
+
+    # Also copy the HTML to _includes/ for the site
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    includes_dir = os.path.join(script_dir, "_includes")
+    os.makedirs(includes_dir, exist_ok=True)
+    includes_html = os.path.join(includes_dir, "accuracy_report.html")
+    shutil.copy2(html_path, includes_html)
 
     o = report["overall"]
     if o["samples"]:
