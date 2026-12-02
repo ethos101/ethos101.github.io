@@ -155,6 +155,11 @@ h6,
   white-space: nowrap;
 }
 
+/* Let the long forecast header break onto two lines instead of widening the column. */
+.accuracy-report .recent-nights .recent-nights__forecast {
+  white-space: normal;
+}
+
 /* --------------------------------------------------------------------------
    Small polish
    -------------------------------------------------------------------------- */

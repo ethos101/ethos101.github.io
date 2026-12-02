@@ -265,7 +265,7 @@ def render_report_body(report):
 </table>
 <h2>Recent nights</h2>
 <p class="small">The latest verified nights. Forecast values use the shortest available lead time; actual values come from archived weather data.</p>
-<div class="card"><table class="recent-nights" style="width:100%"><tr><th style="min-width:3.5em">Night</th><th style="min-width:1.5em">Lead</th><th style="min-width:4.5em">Forecast (cloud/wind/gust)</th><th style="min-width:8em">Actual</th><th>Green?</th><th>GO call</th><th style="min-width:2em">Cloud error</th></tr>
+<div class="card"><table class="recent-nights" style="width:100%"><tr><th style="min-width:3.5em">Night</th><th style="min-width:1.5em">Lead</th><th class="recent-nights__forecast" style="min-width:4.5em">Forecast<br>(cloud/wind/gust)</th><th style="min-width:8em">Actual</th><th>Green?</th><th>GO call</th><th style="min-width:2em">Cloud error</th></tr>
 {rows}
 </table></div>
 </div>'''
@@ -290,6 +290,7 @@ def write_html(path, report):
         '.accuracy-report th,.accuracy-report td{text-align:left;padding:7px 8px;border-bottom:1px solid #26315e}\n'
         '.accuracy-report th{color:#9fb0e6;font-weight:600}\n'
         '.accuracy-report .recent-nights th,.accuracy-report .recent-nights td{white-space:nowrap}\n'
+        '.accuracy-report .recent-nights .recent-nights__forecast{white-space:normal}\n'
         '</style></head><body>\n'
         + body +
         '\n</body></html>'
