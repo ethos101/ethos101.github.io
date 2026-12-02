@@ -64,7 +64,7 @@ publish=(images/month.png "$INCLUDE")
 [ -f "$ABOUT" ] && publish+=("$ABOUT")
 # Add history directory and accuracy report if they changed
 [ -d "$SCRIPT_DIR/history" ] && publish+=("$SCRIPT_DIR/history")
-[ -f "$SCRIPT_DIR/_includes/accuracy_report.html" ] && publish+=("$SCRIPT_DIR/_includes/accuracy_report.html")
+[ -f "$REPO/_includes/accuracy_report.html" ] && publish+=("$REPO/_includes/accuracy_report.html")
 git -C "$REPO" add "${publish[@]}"
 if ! git -C "$REPO" diff --cached --quiet -- "${publish[@]}"; then
     if git -C "$REPO" commit --only -m "Update stargazing forecast ($stamp)" -- "${publish[@]}" >>"$OUT" 2>&1; then

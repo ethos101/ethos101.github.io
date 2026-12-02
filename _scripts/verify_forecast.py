@@ -284,31 +284,6 @@ def main():
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
     
-    # Compute all values needed for both HTML files
-    o = report["overall"]
-    summary = (
-        f'{o["samples"]} forecasts over {o["nights"]} nights · '
-        f'weighted cloud MAE {o["cloud_mae"]}% · green accuracy {o["green_accuracy"]}%'
-        if o["samples"] else
-        "No verified nights yet — archive data usually lags about 5 days."
-    )
-    go = (f'{o["go_nights"]} GO forecasts, {o["go_precision"]}% were actually green.'
-          if o["go_nights"] else "No GO forecasts verified yet.")
-    rows = "".join(
-        f'<tr><td>{r["date"]}</td><td>{r["lead"]}</td>'
-        f'<td>{r["forecast"]["cloud"]:.0f}% / {r["forecast"]["wind"]:.0f} / {r["forecast"]["gust"]:.0f}</td>'
-        f'<td>{r["actual"]["cloud"]:.0f}% / {r["actual"]["wind"]:.0f} / {r["actual"]["gust"]:.0f}</td>'
-        f'<td>{"✅" if r["green_correct"] else "❌"}</td>'
-        f'<td>{r["forecast_rating"]}</td><td>{r["cloud_error"]:+.0f}</td></tr>'
-        for r in report["recent"]
-    )
-    lead_rows = "".join(
-        f'<tr><td>{x["lead"]} day{"s" if x["lead"] != 1 else ""}</td><td>{x["n"]}</td>'
-        f'<td>{x["cloud_mae"]}%</td><td>{x["green_accuracy"]}%</td></tr>'
-        for x in report["by_lead"]
-    )
-    chart = svg_chart(report["by_lead"])
-    
     # Write standalone HTML file
     write_html(html_path, report)
 
@@ -332,40 +307,6 @@ def main():
     with open(partial_path, "w", encoding="utf-8") as f:
         f.write(partial_html)
     
-    # Write full static HTML to about.md (with all actual values)
-    about_post = os.path.join(repo_root, "_posts", "1900-01-01-about.md")
-    if os.path.exists(about_post):
-        with open(about_post, "r", encoding="utf-8") as f:
-            existing = f.read()
-        # Replace the include placeholder with full HTML content
-        new_content = existing.replace(
-            "{% raw %}{% include accuracy_report.html %}{% endraw %}",
-            ""
-        )
-        # Build the full static HTML with actual values (use string concatenation to avoid f-string issues)
-        static_html_lines = [
-            "{% raw %}",
-            '<div class="w">',
-            '<h1>Forecast accuracy</h1>',
-            f'<div class="muted">Generated {{ site.time | date: \'%Y-%m-%dT%H:%M:%S-06:00\' }} · green = 6–11 PM weighted cloud ≤30%, wind &lt;10, gust &lt;20</div>',
-            f'<div class="card"><strong>{summary}</strong><br><span class="muted">{go}</span></div>',
-            '<h2>Skill by lead time</h2>',
-            f'<div class="card">{chart}</div>',
-            '<table><tr><th>Lead</th><th>Nights</th><th>Cloud MAE</th><th>Green accuracy</th></tr>',
-            lead_rows,
-            '</table>',
-            '<h2>Recent nights</h2>',
-            '<div class="card"><table><tr><th>Night</th><th>Lead</th><th>Forecast (cloud/wind/gust)</th><th>Actual</th><th>Green?</th><th>GO call</th><th>Cloud error</th></tr>',
-            rows,
-            '</table></div>',
-            '</div>',
-            "{% endraw %}"
-        ]
-        static_html = "\n".join(static_html_lines)
-        new_content += static_html
-        with open(about_post, "w", encoding="utf-8") as f:
-            f.write(new_content)
-
     o = report["overall"]
     if o["samples"]:
         print(f"Verified {o['samples']} forecasts over {o['nights']} nights.")

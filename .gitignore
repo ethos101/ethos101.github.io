@@ -37,3 +37,5 @@ _scripts/month_*.png
 _scripts/out.log
 
 # verify_forecast.py accuracy report (now stored in _scripts/history/ and _includes/)
+
+__pycache__/
