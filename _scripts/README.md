@@ -71,16 +71,12 @@ The active entries are:
 ```cron
 SKYCHECK_CHROME=/home/user/.local/bin/skycheck-chrome
 0 2 * * * /home/user/ethos101.github.io/_scripts/run_skycheck.sh >> /home/user/ethos101.github.io/_scripts/out.log 2>&1
-0 3 * * 0 /usr/bin/python3 /home/user/ethos101.github.io/_scripts/verify_forecast.py >> /home/user/.local/share/skycheck/verify.log 2>&1
 ```
 
 - The daily job runs at 02:00 America/Chicago via `run_skycheck.sh`. It
   generates the forecast, rebuilds the accuracy report, publishes the image,
   summary, history, and report, then commits and pushes. Its output and any
   warnings are appended to `out.log`.
-- The Sunday 03:00 job is a standalone verification run. The daily job already
-  refreshes the report, so this entry is optional and can be removed with
-  `crontab -e`. Its errors are appended to `verify.log`.
 - `SKYCHECK_CHROME` points at the Playwright Chromium used to render the
   graphic (the distro Chrome is not installed).
 - Email notifications are not sent; failures are recorded in the log files.
