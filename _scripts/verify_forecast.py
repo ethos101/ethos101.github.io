@@ -191,23 +191,14 @@ def svg_chart(leads):
             f'<text x="{bx + bw*0.3:.1f}" y="{height - pad + 20:.1f}" fill="#9fb0e6" font-size="13" text-anchor="middle">{x["lead"]}d</text>'
         )
     return (
-        f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="Mean absolute cloud error by forecast lead time">'
+        f'<svg viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="Average cloud-cover error by days ahead">'
         f'<line x1="{pad}" y1="{height-pad}" x2="{width-pad}" y2="{height-pad}" stroke="#3a4a85"/>'
-        f'<text x="{pad}" y="20" fill="#9fb0e6" font-size="13">Mean absolute weighted cloud-cover error (%) by lead time</text>'
+        f'<text x="{pad}" y="20" fill="#9fb0e6" font-size="13">Average cloud-cover error (%) by days ahead</text>'
         + "".join(bars) + "</svg>"
     )
 
 
-def write_html(path, report):
-    o = report["overall"]
-    summary = (
-        f'{o["samples"]} forecasts over {o["nights"]} nights · '
-        f'weighted cloud MAE {o["cloud_mae"]}% · green accuracy {o["green_accuracy"]}%'
-        if o["samples"] else
-        "No verified nights yet — archive data usually lags about 5 days."
-    )
-    go = (f'{o["go_nights"]} GO forecasts, {o["go_precision"]}% were actually green.'
-          if o["go_nights"] else "No GO forecasts verified yet.")
+def report_rows(report):
     rows = "".join(
         f'<tr><td>{r["date"]}</td><td>{r["lead"]}</td>'
         f'<td>{r["forecast"]["cloud"]:.0f}% / {r["forecast"]["wind"]:.0f} / {r["forecast"]["gust"]:.0f}</td>'
@@ -221,28 +212,87 @@ def write_html(path, report):
         f'<td>{x["cloud_mae"]}%</td><td>{x["green_accuracy"]}%</td></tr>'
         for x in report["by_lead"]
     )
+    return rows, lead_rows
+
+
+def generated_label(report):
+    try:
+        ts = dt.datetime.fromisoformat(report["generated"])
+    except (KeyError, ValueError):
+        return report.get("generated", "")
+    return ts.strftime("%B %-d, %Y at %-I:%M %p")
+
+
+def render_report_body(report):
+    o = report["overall"]
+    rows, lead_rows = report_rows(report)
     chart = svg_chart(report["by_lead"])
-    
-    # Standalone HTML file
-    doc = f'''<!doctype html><html><head><meta charset="utf-8">
-<title>Forecast accuracy</title>
-<style>
-body{{margin:0;background:#070b1f;color:#e8ecff;font-family:Inter,Helvetica,Arial,sans-serif}}
-.w{{max-width:820px;margin:0 auto;padding:36px 24px}}
-h1{{font-size:34px;margin:0 0 4px}} h2{{font-size:22px;color:#ffd36b;margin:30px 0 8px}}
-.muted{{color:#9fb0e6}} .card{{background:#18224a;border-radius:14px;padding:16px 20px;margin:14px 0}}
-table{{width:100%;border-collapse:collapse;font-size:14px}} th,td{{text-align:left;padding:7px 8px;border-bottom:1px solid #26315e}}
-th{{color:#9fb0e6;font-weight:600}}
-</style></head><body><div class="w">
+
+    if o["samples"]:
+        if o["go_nights"]:
+            go_green = round(o["go_nights"] * (o["go_precision"] or 0) / 100)
+            go_stat = (
+                f'<li><strong>{go_green} of {o["go_nights"]}</strong> '
+                'GO forecasts were actually green</li>'
+            )
+        else:
+            go_stat = '<li><strong>—</strong> no GO forecasts verified yet</li>'
+        stats = f'''<ul class="accuracy-report__stats">
+  <li><strong>{o["samples"]}</strong> forecasts checked over <strong>{o["nights"]}</strong> nights</li>
+  <li><strong>{o["cloud_mae"]}%</strong> average cloud-cover error</li>
+  <li><strong>{o["green_accuracy"]}%</strong> of forecasts correctly called whether a night would be green</li>
+  {go_stat}
+</ul>'''
+    else:
+        stats = '<p class="notice--info">No verified nights yet. Archive data usually lags about 5 days.</p>'
+
+    return f'''<div class="accuracy-report">
 <h1>Forecast accuracy</h1>
-<div class="muted">Generated {report["generated"]} · green = 6–11 PM weighted cloud ≤{MAX_CLOUD}%, wind &lt;{MAX_WIND}, gust &lt;{MAX_GUST}</div>
-<div class="card"><strong>{summary}</strong><br><span class="muted">{go}</span></div>
+
+<p><strong>What this page shows:</strong> how close the stargazing forecast came to the weather that actually happened. Each forecast is compared with archived observations for the same night.</p>
+
+{stats}
+
+<p class="small"><strong>What “green” means:</strong> from 6–11 PM, weighted cloud cover is {MAX_CLOUD}% or less, wind is under {MAX_WIND} mph, and gusts are under {MAX_GUST} mph.</p>
+
+<p class="muted">Updated {generated_label(report)}.</p>
+
 <h2>Skill by lead time</h2>
+<p class="small">How cloud-cover error changes when the forecast looks further ahead. “Lead” is the number of days before the night.</p>
 <div class="card">{chart}</div>
-<table><tr><th>Lead</th><th>Nights</th><th>Cloud MAE</th><th>Green accuracy</th></tr>{lead_rows}</table>
+<table><tr><th>Days ahead</th><th>Forecasts</th><th>Avg. cloud error</th><th>Green call correct</th></tr>
+{lead_rows}
+</table>
 <h2>Recent nights</h2>
-<div class="card"><table><tr><th>Night</th><th>Lead</th><th>Forecast (cloud/wind/gust)</th><th>Actual</th><th>Green?</th><th>GO call</th><th>Cloud error</th></tr>{rows}</table></div>
-</div></body></html>'''
+<p class="small">The latest verified nights. Forecast values use the shortest available lead time; actual values come from archived weather data.</p>
+<div class="card"><table style="width:100%"><tr><th style="min-width:3.5em">Night</th><th style="min-width:1.5em">Lead</th><th style="min-width:4.5em">Forecast (cloud/wind/gust)</th><th style="min-width:8em">Actual</th><th>Green?</th><th>GO call</th><th style="min-width:2em">Cloud error</th></tr>
+{rows}
+</table></div>
+</div>'''
+
+
+def write_html(path, report):
+    body = render_report_body(report)
+    doc = (
+        '<!doctype html><html><head><meta charset="utf-8">\n'
+        '<title>Forecast accuracy</title>\n'
+        '<style>\n'
+        'body{margin:0;background:#070b1f;color:#e8ecff;font-family:Inter,Helvetica,Arial,sans-serif}\n'
+        '.accuracy-report{max-width:820px;margin:0 auto;padding:36px 24px}\n'
+        '.accuracy-report h1{font-size:34px;margin:0 0 4px}\n'
+        '.accuracy-report h2{font-size:22px;color:#ffd36b;margin:30px 0 8px}\n'
+        '.accuracy-report .muted{color:#9fb0e6}\n'
+        '.accuracy-report .card{background:#18224a;border-radius:14px;padding:16px 20px;margin:14px 0;overflow-x:auto}\n'
+        '.accuracy-report .accuracy-report__stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:24px 0;padding:0;list-style:none}\n'
+        '.accuracy-report .accuracy-report__stats li{background:#18224a;border-radius:10px;padding:14px 16px}\n'
+        '.accuracy-report .accuracy-report__stats strong{display:block;color:#e0a458;font-size:22px;line-height:1.2;margin-bottom:2px}\n'
+        '.accuracy-report table{width:100%;border-collapse:collapse;font-size:14px}\n'
+        '.accuracy-report th,.accuracy-report td{text-align:left;padding:7px 8px;border-bottom:1px solid #26315e}\n'
+        '.accuracy-report th{color:#9fb0e6;font-weight:600}\n'
+        '</style></head><body>\n'
+        + body +
+        '\n</body></html>'
+    )
     with open(path, "w", encoding="utf-8") as f:
         f.write(doc)
 
@@ -292,20 +342,10 @@ def main():
     includes_dir = os.path.join(repo_root, "_includes")
     os.makedirs(includes_dir, exist_ok=True)
     
-    # Create partial template with Liquid variables for Jekyll
-    partial_html = """<div class="w">
-<h1>Forecast accuracy</h1>
-<div class="muted">Generated {{ site.time | date: '%Y-%m-%dT%H:%M:%S-06:00' }} · green = 6–11 PM weighted cloud ≤30%, wind &lt;10, gust &lt;20</div>
-<div class="card"><strong>{{ include.summary }}</strong><br><span class="muted">{{ include.go_info }}</span></div>
-<h2>Skill by lead time</h2>
-<div class="card">{{ include.chart }}</div>
-<table><tr><th>Lead</th><th>Nights</th><th>Cloud MAE</th><th>Green accuracy</th></tr>{{ include.lead_rows }}</table>
-<h2>Recent nights</h2>
-<div class="card"><table><tr><th>Night</th><th>Lead</th><th>Forecast (cloud/wind/gust)</th><th>Actual</th><th>Green?</th><th>GO call</th><th>Cloud error</th></tr>{{ include.recent_rows }}</table></div>
-</div>"""
+    # Write the full report body used by _posts/2026-12-02-forecast-accuracy-report.md.
     partial_path = os.path.join(includes_dir, "accuracy_report.html")
     with open(partial_path, "w", encoding="utf-8") as f:
-        f.write(partial_html)
+        f.write(render_report_body(report) + "\n")
     
     o = report["overall"]
     if o["samples"]:

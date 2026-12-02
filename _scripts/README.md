@@ -74,11 +74,13 @@ SKYCHECK_CHROME=/home/user/.local/bin/skycheck-chrome
 0 3 * * 0 /usr/bin/python3 /home/user/ethos101.github.io/_scripts/verify_forecast.py >> /home/user/.local/share/skycheck/verify.log 2>&1
 ```
 
-- The daily job runs at 02:00 America/Chicago via `run_skycheck.sh`, which
-  generates the forecast, publishes the image/summary, commits, and pushes.
-  Its output and any warnings are appended to `out.log`.
-- The weekly job runs Sunday at 03:00 and rebuilds the accuracy report; errors
-  are appended to `verify.log`.
+- The daily job runs at 02:00 America/Chicago via `run_skycheck.sh`. It
+  generates the forecast, rebuilds the accuracy report, publishes the image,
+  summary, history, and report, then commits and pushes. Its output and any
+  warnings are appended to `out.log`.
+- The Sunday 03:00 job is a standalone verification run. The daily job already
+  refreshes the report, so this entry is optional and can be removed with
+  `crontab -e`. Its errors are appended to `verify.log`.
 - `SKYCHECK_CHROME` points at the Playwright Chromium used to render the
   graphic (the distro Chrome is not installed).
 - Email notifications are not sent; failures are recorded in the log files.
@@ -93,10 +95,13 @@ enable them, and remove the cron entries so the job doesn't run twice.
 ## Forecast accuracy
 
 `verify_forecast.py` compares the saved forecasts with Open-Meteo's archive
-(ERA5, which typically lags about 5 days). It writes:
+(ERA5, which typically lags about 5 days). `run_skycheck.sh` runs it every day
+and publishes the result. It writes:
 
-- `~/.local/share/skycheck/history/accuracy.json` — raw comparisons
-- `~/.local/share/skycheck/history/accuracy.html` — chart + table
+- `_scripts/history/accuracy.json` — raw comparisons
+- `_scripts/history/accuracy.html` — standalone chart + table
+- `_includes/accuracy_report.html` — the report body included by
+  `_posts/2026-12-02-forecast-accuracy-report.md`
 
 Run it manually with:
 
@@ -121,8 +126,9 @@ comparison is consistent with the forecast.
 | `images/month.png` | yes | Image shown on the post |
 | `_includes/forecast_status.html` | yes | Text summary shown on the post |
 | `_posts/1900-01-01-about.md` | yes | Post date refreshed on each run |
-| `~/.local/share/skycheck/history/*.json` | no | Forecast history (one file per run) |
-| `~/.local/share/skycheck/history/accuracy.{json,html}` | no | Forecast-vs-actual report |
+| `_scripts/history/*.json` | yes | Forecast history (one file per run) |
+| `_scripts/history/accuracy.{json,html}` | yes | Forecast-vs-actual report data and standalone page |
+| `_includes/accuracy_report.html` | yes | Report body included by the accuracy post |
 
 ## Environment overrides
 
