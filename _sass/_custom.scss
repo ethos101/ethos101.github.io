@@ -107,6 +107,49 @@ h6,
 }
 
 /* --------------------------------------------------------------------------
+   Forecast accuracy report
+   -------------------------------------------------------------------------- */
+
+.accuracy-report .accuracy-report__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75em;
+  margin: 1.5em 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accuracy-report .accuracy-report__stats li {
+  margin: 0;
+  padding: 0.9em 1em;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid $border-color;
+  border-radius: 8px;
+}
+
+.accuracy-report .accuracy-report__stats strong {
+  display: block;
+  margin-bottom: 0.15em;
+  color: $primary-color;
+  font-size: 1.35em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.accuracy-report .card {
+  margin: 1em 0;
+  padding: 1em;
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid $border-color;
+  border-radius: 8px;
+}
+
+.accuracy-report .muted {
+  color: mix($text-color, $background-color, 60%);
+}
+
+/* --------------------------------------------------------------------------
    Small polish
    -------------------------------------------------------------------------- */
 
