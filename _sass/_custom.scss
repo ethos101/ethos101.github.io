@@ -149,6 +149,12 @@ h6,
   color: mix($text-color, $background-color, 60%);
 }
 
+/* Keep recent-night values on one line; the card scrolls horizontally. */
+.accuracy-report .recent-nights th,
+.accuracy-report .recent-nights td {
+  white-space: nowrap;
+}
+
 /* --------------------------------------------------------------------------
    Small polish
    -------------------------------------------------------------------------- */
