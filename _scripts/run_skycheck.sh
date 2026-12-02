@@ -38,7 +38,10 @@ if [ -z "$latest" ]; then
 fi
 cp "$latest" "$REPO/images/month.png"
 
-# 3. Write a short text summary for the post (so it isn't image-only).
+# 3. Run verification to update accuracy report (writes to _includes/accuracy_report.html)
+./verify_forecast.py --history-dir "$SCRIPT_DIR/history" >>"$OUT" 2>&1 || true
+
+# 4. Write a short text summary for the post (so it isn't image-only).
 today=$(date '+%Y-%m-%d')
 stamp=$(date -d "$today" '+%b %-d')
 if grep -q '^GO ' "$OUT"; then
@@ -56,9 +59,12 @@ if [ -f "$ABOUT" ]; then
     sed -i -E "s/^date: .*/date: $today/" "$ABOUT"
 fi
 
-# 4. Commit and push only the published files (never sweep in other staged work).
+# 4. Commit and push published files (history + accuracy report are also updated).
 publish=(images/month.png "$INCLUDE")
 [ -f "$ABOUT" ] && publish+=("$ABOUT")
+# Add history directory and accuracy report if they changed
+[ -d "$SCRIPT_DIR/history" ] && publish+=("$SCRIPT_DIR/history")
+[ -f "$SCRIPT_DIR/_includes/accuracy_report.html" ] && publish+=("$SCRIPT_DIR/_includes/accuracy_report.html")
 git -C "$REPO" add "${publish[@]}"
 if ! git -C "$REPO" diff --cached --quiet -- "${publish[@]}"; then
     if git -C "$REPO" commit --only -m "Update stargazing forecast ($stamp)" -- "${publish[@]}" >>"$OUT" 2>&1; then

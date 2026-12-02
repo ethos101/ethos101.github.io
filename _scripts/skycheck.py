@@ -343,7 +343,7 @@ else:
 
 # --- save a small history record for later forecast-vs-actual checks ---
 try:
-    hist_dir = os.path.expanduser("~/.local/share/skycheck/history")
+    hist_dir = os.path.join(os.path.dirname(__file__), "history")
     os.makedirs(hist_dir, exist_ok=True)
     with open(os.path.join(hist_dir, f"{today.isoformat()}.json"), "w") as f:
         json.dump(dict(

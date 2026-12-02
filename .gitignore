@@ -36,6 +36,4 @@ _scripts/month.html
 _scripts/month_*.png
 _scripts/out.log
 
-# verify_forecast.py accuracy report (stored outside repo, but we include the HTML in _includes/)
-~/.local/share/skycheck/history/accuracy.json
-~/.local/share/skycheck/history/accuracy.html
+# verify_forecast.py accuracy report (now stored in _scripts/history/ and _includes/)
