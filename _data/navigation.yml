@@ -6,3 +6,5 @@ main:
     url: /about/
   - title: "Weather"
     url: /weather/weather-satellite-ground-station/
+  - title: "Archive"
+    url: /archive/

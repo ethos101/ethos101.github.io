@@ -289,6 +289,35 @@ h6,
   margin-top: 2rem;
 }
 
+.archive-page {
+  padding: 3rem 0 4rem;
+}
+
+.archive-page .wrapper {
+  max-width: 1280px;
+  padding-inline: 1rem;
+}
+
+.archive-page__header {
+  max-width: 66ch;
+  margin-bottom: 2rem;
+}
+
+.archive-page__header h1 {
+  margin: 0.1rem 0 0.7rem;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+}
+
+.archive-page__header p:last-child {
+  margin-bottom: 0;
+  color: mix($text-color, $background-color, 72%);
+  line-height: 1.65;
+}
+
+.archive-grid {
+  margin-top: 2rem;
+}
+
 .home-forecast {
   margin: 0 0 2.5rem;
 }
