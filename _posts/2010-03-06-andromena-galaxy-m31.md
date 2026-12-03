@@ -1,5 +1,5 @@
 ---
-title: "Andromena Galaxy – M31"
+title: "Andromeda Galaxy – M31"
 date: 2010-03-06 15:09:21 -0600
 header:
   teaser: /images/legacy/m31.jpg
