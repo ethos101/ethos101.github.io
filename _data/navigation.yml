@@ -3,7 +3,7 @@ main:
   - title: "Images"
     url: /images/
   - title: "Forecast"
-    url: /about/
+    url: /forecast/
   - title: "Weather"
     url: /weather/weather-satellite-ground-station/
   - title: "Archive"

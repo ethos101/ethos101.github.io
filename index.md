@@ -9,5 +9,5 @@ header:
     - label: "Latest images"
       url: /after-harvest-moon/
     - label: "Stargazing forecast"
-      url: /about/
+      url: /forecast/
 ---
