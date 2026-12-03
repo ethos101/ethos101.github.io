@@ -12,7 +12,7 @@ I first tried a weather satellite ground station from home in Issaquah, Washingt
 
 The old site is from that second round, frozen at the last pass in June 2025:
 
-[Weather Satellite Images for Minneapolis, USA](https://s3.us-east-1.amazonaws.com/fnweather.com/index.html)
+[Weather Satellite Images for Minneapolis, USA](https://s3.us-east-1.amazonaws.com/fnweather.com/index.html){: target="_blank" rel="noopener noreferrer"}
 
 ## The setup
 
