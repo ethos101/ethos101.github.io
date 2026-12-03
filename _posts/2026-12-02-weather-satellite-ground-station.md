@@ -50,4 +50,4 @@ June 5 — the 88° pass, nearly overhead, with the Great Lakes and East Coast i
 
 The page rebuilt after every pass, listing satellite, direction, elevation, frequency, and enhancement, plus the next scheduled passes. Black background, plain HTML tables, edges a little skewed where the signal faded. A good record of a hobby running in the background.
 
-The station is packed away and the satellites are aging, but the archive still works.
+The satellites had been deemed excess and were being shut down to save money, so I captured the last passes I could to preserve their legacy. The station is packed away now, but the archive still works.
