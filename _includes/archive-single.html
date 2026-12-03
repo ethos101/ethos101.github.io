@@ -11,12 +11,14 @@
 {% endif %}
 
 {% assign image_dimensions = site.data.image_dimensions[teaser] %}
+{% assign image_variants = site.data.image_variants[teaser] %}
+{% capture image_srcset %}{% for variant in image_variants %}{{ variant.path | relative_url }} {{ variant.width }}w{% unless forloop.last %}, {% endunless %}{% endfor %}{% endcapture %}
 
 <div class="{{ include.type | default: 'list' }}__item">
   <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork"{% if post.locale %} lang="{{ post.locale }}"{% endif %}>
     {% if include.type == "grid" and teaser %}
       <div class="archive__item-teaser">
-        <img src="{{ teaser | relative_url }}" alt="{{ post.title | escape }}" loading="lazy" decoding="async"{% if image_dimensions %} width="{{ image_dimensions.width }}" height="{{ image_dimensions.height }}"{% endif %}>
+        <img src="{{ teaser | relative_url }}" alt="{{ post.title | escape }}" loading="lazy" decoding="async"{% if image_srcset != blank %} srcset="{{ image_srcset | strip }}"{% endif %} sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"{% if image_dimensions %} width="{{ image_dimensions.width }}" height="{{ image_dimensions.height }}"{% endif %}>
       </div>
     {% endif %}
     <h2 class="archive__item-title no_toc" itemprop="headline">

@@ -16,9 +16,11 @@ layout: default
     {% assign featured = site.posts | where: "featured", true | first %}
     {% if featured %}
       {% assign featured_dimensions = site.data.image_dimensions[featured.header.teaser] %}
+      {% assign featured_variants = site.data.image_variants[featured.header.teaser] %}
+      {% capture featured_srcset %}{% for variant in featured_variants %}{{ variant.path | relative_url }} {{ variant.width }}w{% unless forloop.last %}, {% endunless %}{% endfor %}{% endcapture %}
       <section class="home-feature" aria-labelledby="featured-title">
         <a class="home-feature__image" href="{{ featured.url | relative_url }}">
-          <img src="{{ featured.header.teaser | relative_url }}" alt="{{ featured.title | escape }}" loading="eager" fetchpriority="high" decoding="async"{% if featured_dimensions %} width="{{ featured_dimensions.width }}" height="{{ featured_dimensions.height }}"{% endif %}>
+          <img src="{{ featured.header.teaser | relative_url }}" alt="{{ featured.title | escape }}" loading="eager" fetchpriority="high" decoding="async"{% if featured_srcset != blank %} srcset="{{ featured_srcset | strip }}"{% endif %} sizes="(max-width: 768px) 100vw, 60vw"{% if featured_dimensions %} width="{{ featured_dimensions.width }}" height="{{ featured_dimensions.height }}"{% endif %}>
         </a>
         <div class="home-feature__body">
           <p class="home-feature__eyebrow">Featured</p>
