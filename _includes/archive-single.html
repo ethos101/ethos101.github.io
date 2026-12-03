@@ -10,11 +10,13 @@
   {% assign title = post.title %}
 {% endif %}
 
+{% assign image_dimensions = site.data.image_dimensions[teaser] %}
+
 <div class="{{ include.type | default: 'list' }}__item">
   <article class="archive__item" itemscope itemtype="https://schema.org/CreativeWork"{% if post.locale %} lang="{{ post.locale }}"{% endif %}>
     {% if include.type == "grid" and teaser %}
       <div class="archive__item-teaser">
-        <img src="{{ teaser | relative_url }}" alt="{{ post.title | escape }}" loading="lazy">
+        <img src="{{ teaser | relative_url }}" alt="{{ post.title | escape }}" loading="lazy" decoding="async"{% if image_dimensions %} width="{{ image_dimensions.width }}" height="{{ image_dimensions.height }}"{% endif %}>
       </div>
     {% endif %}
     <h2 class="archive__item-title no_toc" itemprop="headline">

@@ -15,9 +15,10 @@ layout: default
 
     {% assign featured = site.posts | where: "featured", true | first %}
     {% if featured %}
+      {% assign featured_dimensions = site.data.image_dimensions[featured.header.teaser] %}
       <section class="home-feature" aria-labelledby="featured-title">
         <a class="home-feature__image" href="{{ featured.url | relative_url }}">
-          <img src="{{ featured.header.teaser | relative_url }}" alt="{{ featured.title | escape }}" loading="lazy">
+          <img src="{{ featured.header.teaser | relative_url }}" alt="{{ featured.title | escape }}" loading="eager" fetchpriority="high" decoding="async"{% if featured_dimensions %} width="{{ featured_dimensions.width }}" height="{{ featured_dimensions.height }}"{% endif %}>
         </a>
         <div class="home-feature__body">
           <p class="home-feature__eyebrow">Featured</p>
