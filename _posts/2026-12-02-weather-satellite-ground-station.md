@@ -2,15 +2,15 @@
 title: "Listening to the Weather: My Old Satellite Ground Station"
 date: 2026-12-02
 categories: [weather]
-description: "A look back at the homebrew NOAA weather satellite station I ran from Issaquah, Washington, and the archive site it produced."
-excerpt: "A short look back at the homebrew NOAA weather satellite station I ran from Issaquah before moving here."
+description: "A look back at the homebrew NOAA weather satellite station I ran after moving here, and the archive site it produced."
+excerpt: "A short look back at the homebrew NOAA weather satellite station I ran after moving here."
 header:
   teaser: /images/weather/noaa-15-2025-06-23-msa.jpg
 ---
 
-For a few months in 2025, right before moving here, I ran a small weather satellite ground station from home in Issaquah, Washington. I had been imaging through telescopes before that; this was a detour into listening instead.
+I first tried a weather satellite ground station from home in Issaquah, Washington, then started it up again after moving here. I had been imaging through telescopes before that; this was a detour into listening instead.
 
-The old site is still up, frozen at the last pass in June 2025:
+The old site is from that second round, frozen at the last pass in June 2025:
 
 [Weather Satellite Images for Minneapolis, USA](https://s3.us-east-1.amazonaws.com/fnweather.com/index.html)
 
