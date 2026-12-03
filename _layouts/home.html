@@ -1,20 +1,48 @@
 ---
-layout: archive
+layout: default
 ---
 
-{{ content }}
+{% include page__hero.html %}
 
-<h3 class="archive__subtitle">{{ site.data.ui-text[site.locale].recent_posts | default: "Recent Posts" }}</h3>
+<div id="main" role="main" class="home">
+  <div class="wrapper">
+    <section class="home-forecast" aria-label="Stargazing forecast">
+      {% include forecast_status.html %}
+      <p class="home-forecast__more">
+        <a href="{{ '/about/' | relative_url }}">See the full forecast <span aria-hidden="true">→</span></a>
+      </p>
+    </section>
 
-{% if paginator %}
-  {% assign posts = paginator.posts %}
-{% else %}
-  {% assign posts = site.posts %}
-{% endif %}
+    {% assign featured = site.posts | where: "featured", true | first %}
+    {% if featured %}
+      <section class="home-feature" aria-labelledby="featured-title">
+        <a class="home-feature__image" href="{{ featured.url | relative_url }}">
+          <img src="{{ featured.header.teaser | relative_url }}" alt="{{ featured.title | escape }}" loading="lazy">
+        </a>
+        <div class="home-feature__body">
+          <p class="home-feature__eyebrow">Featured</p>
+          <h2 id="featured-title">
+            <a href="{{ featured.url | relative_url }}">{{ featured.title }}</a>
+          </h2>
+          <p class="home-feature__excerpt">
+            {{ featured.excerpt | default: featured.content | strip_html | truncatewords: 32 }}
+          </p>
+          <p class="home-feature__meta">{{ featured.date | date: "%B %-d, %Y" }}</p>
+          <a class="btn btn--primary" href="{{ featured.url | relative_url }}">View the images</a>
+        </div>
+      </section>
+    {% endif %}
 
-{% assign entries_layout = page.entries_layout | default: 'list' %}
-<div class="entries-{{ entries_layout }}">
-  {% include documents-collection.html entries=posts type=entries_layout %}
+    <section class="home-posts" aria-labelledby="recent-posts-title">
+      <div class="home-section__header">
+        <h2 id="recent-posts-title">Latest posts</h2>
+        <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+      </div>
+
+      {% assign posts = site.posts | where_exp: "post", "post.featured != true" | slice: 0, 6 %}
+      <div class="entries-grid">
+        {% include documents-collection.html entries=posts type="grid" %}
+      </div>
+    </section>
+  </div>
 </div>
-
-{% include paginator.html %}

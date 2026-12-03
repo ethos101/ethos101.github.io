@@ -198,18 +198,28 @@ def svg_chart(leads):
     )
 
 
+def badge(text, kind):
+    return f'<span class="badge badge--{kind}">{text}</span>'
+
+
+def rating_badge(rating):
+    kind = {"GO": "go", "MAYBE": "maybe", "NO": "no"}.get(rating, "unknown")
+    return badge(rating, kind)
+
+
 def report_rows(report):
     rows = "".join(
-        f'<tr><td>{r["date"][5:]}</td>'
-        f'<td>{r["forecast"]["cloud"]:.0f}% / {r["forecast"]["wind"]:.0f} / {r["forecast"]["gust"]:.0f}</td>'
-        f'<td>{r["actual"]["cloud"]:.0f}% / {r["actual"]["wind"]:.0f} / {r["actual"]["gust"]:.0f}</td>'
-        f'<td>{"✅" if r["green_correct"] else "❌"}</td>'
-        f'<td>{r["forecast_rating"]}</td><td>{r["cloud_error"]:+.0f}</td></tr>'
+        f'<tr><td>{dt.date.fromisoformat(r["date"]).strftime("%b %-d")}</td>'
+        f'<td class="num">{r["forecast"]["cloud"]:.0f}/{r["forecast"]["wind"]:.0f}/{r["forecast"]["gust"]:.0f}</td>'
+        f'<td class="num">{r["actual"]["cloud"]:.0f}/{r["actual"]["wind"]:.0f}/{r["actual"]["gust"]:.0f}</td>'
+        f'<td>{badge("Yes", "correct") if r["green_correct"] else badge("No", "incorrect")}</td>'
+        f'<td>{rating_badge(r["forecast_rating"])}</td>'
+        f'<td class="num">{r["cloud_error"]:+.0f}</td></tr>'
         for r in report["recent"]
     )
     lead_rows = "".join(
-        f'<tr><td>{x["lead"]} day{"s" if x["lead"] != 1 else ""}</td><td>{x["n"]}</td>'
-        f'<td>{x["cloud_mae"]}%</td><td>{x["green_accuracy"]}%</td></tr>'
+        f'<tr><td>{x["lead"]} day{"s" if x["lead"] != 1 else ""}</td><td class="num">{x["n"]}</td>'
+        f'<td class="num">{x["cloud_mae"]}%</td><td class="num">{x["green_accuracy"]}%</td></tr>'
         for x in report["by_lead"]
     )
     return rows, lead_rows
@@ -232,42 +242,54 @@ def render_report_body(report):
         if o["go_nights"]:
             go_green = round(o["go_nights"] * (o["go_precision"] or 0) / 100)
             go_stat = (
-                f'<li><strong>{go_green} of {o["go_nights"]}</strong> '
-                'GO forecasts were actually green</li>'
+                f'<li><strong>{go_green} of {o["go_nights"]}</strong>'
+                '<span>GO forecasts were actually green</span></li>'
             )
         else:
-            go_stat = '<li><strong>—</strong> no GO forecasts verified yet</li>'
+            go_stat = (
+                '<li><strong>—</strong>'
+                '<span>No GO forecasts verified yet</span></li>'
+            )
         stats = f'''<ul class="accuracy-report__stats">
-  <li><strong>{o["samples"]}</strong> forecasts checked over <strong>{o["nights"]}</strong> nights</li>
-  <li><strong>{o["cloud_mae"]}%</strong> average cloud-cover error</li>
-  <li><strong>{o["green_accuracy"]}%</strong> of forecasts correctly called whether a night would be green</li>
+  <li><strong>{o["samples"]}</strong><span>Forecasts checked over {o["nights"]} nights</span></li>
+  <li><strong>{o["cloud_mae"]}%</strong><span>Average cloud-cover error</span></li>
+  <li><strong>{o["green_accuracy"]}%</strong><span>Green-night calls correct</span></li>
   {go_stat}
 </ul>'''
     else:
         stats = '<p class="notice--info">No verified nights yet. Archive data usually lags about 5 days.</p>'
 
     return f'''<div class="accuracy-report">
-<h1>Forecast accuracy</h1>
-
-<p><strong>What this page shows:</strong> how close the stargazing forecast came to the weather that actually happened. Each forecast is compared with archived observations for the same night.</p>
+<p class="accuracy-report__intro"><strong>What this page shows:</strong> how close the stargazing forecast came to the weather that actually happened. Each forecast is compared with archived observations for the same night.</p>
 
 {stats}
 
-<p class="small"><strong>What “green” means:</strong> from 6–11 PM, weighted cloud cover is {MAX_CLOUD}% or less, wind is under {MAX_WIND} mph, and gusts are under {MAX_GUST} mph.</p>
+<p class="accuracy-report__note"><strong>What “green” means:</strong> from 6–11 PM, weighted cloud cover is {MAX_CLOUD}% or less, wind is under {MAX_WIND} mph, and gusts are under {MAX_GUST} mph.</p>
 
-<p class="muted">Updated {generated_label(report)}.</p>
+<p class="accuracy-report__updated">Updated {generated_label(report)}.</p>
 
 <h2>Skill by lead time</h2>
-<p class="small">How cloud-cover error changes when the forecast looks further ahead. “Lead” is the number of days before the night.</p>
-<div class="card">{chart}</div>
-<table><tr><th>Days ahead</th><th>Forecasts</th><th>Avg. cloud error</th><th>Green call correct</th></tr>
+<p class="accuracy-report__note">How cloud-cover error changes when the forecast looks further ahead. “Lead” is the number of days before the night.</p>
+<div class="card accuracy-report__chart-card">
+{chart}
+<table class="accuracy-report__table">
+<thead><tr><th>Days ahead</th><th>Forecasts</th><th>Avg. cloud error</th><th>Green call correct</th></tr></thead>
+<tbody>
 {lead_rows}
+</tbody>
 </table>
+</div>
+
 <h2>Recent nights</h2>
-<p class="small">The latest verified nights. Forecast values are the final day-of forecast; actual values come from archived weather data.</p>
-<div class="card"><table class="recent-nights" style="width:100%"><tr><th style="min-width:2.5em">Night</th><th class="recent-nights__forecast" style="min-width:4.5em">Forecast<br>(cloud/wind/gust)</th><th style="min-width:8em">Actual</th><th>Green?</th><th>GO call</th><th style="min-width:2em">Cloud error</th></tr>
+<p class="accuracy-report__note">The latest verified nights. Forecast values are the final day-of forecast; actual values come from archived weather data. Each value is cloud cover / wind / gusts.</p>
+<div class="card accuracy-report__recent-card">
+<table class="accuracy-report__table accuracy-report__recent">
+<thead><tr><th>Night</th><th>Forecast</th><th>Actual</th><th>Green?</th><th>Call</th><th>Error</th></tr></thead>
+<tbody>
 {rows}
-</table></div>
+</tbody>
+</table>
+</div>
 </div>'''
 
 
@@ -277,20 +299,32 @@ def write_html(path, report):
         '<!doctype html><html><head><meta charset="utf-8">\n'
         '<title>Forecast accuracy</title>\n'
         '<style>\n'
-        'body{margin:0;background:#070b1f;color:#e8ecff;font-family:Inter,Helvetica,Arial,sans-serif}\n'
+        'body{margin:0;background:#070b1f;color:#e8ecff;font-family:Inter,Helvetica,Arial,sans-serif;line-height:1.6}\n'
         '.accuracy-report{max-width:820px;margin:0 auto;padding:36px 24px}\n'
-        '.accuracy-report h1{font-size:34px;margin:0 0 4px}\n'
-        '.accuracy-report h2{font-size:22px;color:#ffd36b;margin:30px 0 8px}\n'
-        '.accuracy-report .muted{color:#9fb0e6}\n'
-        '.accuracy-report .card{background:#18224a;border-radius:14px;padding:16px 20px;margin:14px 0;overflow-x:auto}\n'
-        '.accuracy-report .accuracy-report__stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:24px 0;padding:0;list-style:none}\n'
-        '.accuracy-report .accuracy-report__stats li{background:#18224a;border-radius:10px;padding:14px 16px}\n'
-        '.accuracy-report .accuracy-report__stats strong{display:block;color:#e0a458;font-size:22px;line-height:1.2;margin-bottom:2px}\n'
-        '.accuracy-report table{width:100%;border-collapse:collapse;font-size:14px}\n'
-        '.accuracy-report th,.accuracy-report td{text-align:left;padding:7px 8px;border-bottom:1px solid #26315e}\n'
-        '.accuracy-report th{color:#9fb0e6;font-weight:600}\n'
-        '.accuracy-report .recent-nights th,.accuracy-report .recent-nights td{white-space:nowrap}\n'
-        '.accuracy-report .recent-nights .recent-nights__forecast{white-space:normal}\n'
+        '.accuracy-report h2{font-size:22px;color:#ffd36b;margin:34px 0 6px}\n'
+        '.accuracy-report__intro{font-size:17px;color:#c9d3f5}\n'
+        '.accuracy-report__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0;padding:0;list-style:none}\n'
+        '.accuracy-report__stats li{background:#18224a;border:1px solid #26315e;border-radius:12px;padding:16px 18px}\n'
+        '.accuracy-report__stats strong{display:block;color:#e0a458;font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}\n'
+        '.accuracy-report__stats span{display:block;margin-top:3px;color:#c9d3f5;font-size:14px}\n'
+        '.accuracy-report__note{color:#c9d3f5;font-size:14px}\n'
+        '.accuracy-report__updated{color:#9fb0e6;font-size:13px;letter-spacing:.02em}\n'
+        '.accuracy-report .card{background:#18224a;border:1px solid #26315e;border-radius:12px;padding:18px 20px;margin:14px 0;overflow-x:auto}\n'
+        '.accuracy-report__chart-card{padding-top:12px}\n'
+        '.accuracy-report__table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}\n'
+        '.accuracy-report__table th,.accuracy-report__table td{text-align:left;padding:8px 10px;border-bottom:1px solid #26315e}\n'
+        '.accuracy-report__table thead th{color:#9fb0e6;font-weight:600;border-bottom:2px solid #3a4a85}\n'
+        '.accuracy-report__table tbody tr:last-child td{border-bottom:0}\n'
+        '.accuracy-report__table .num{white-space:nowrap}\n'
+        '.accuracy-report__table td{white-space:nowrap}\n'
+        '.accuracy-report__table th{white-space:normal}\n'
+        '.accuracy-report__recent{font-size:12px}\n'
+        '.accuracy-report__recent th,.accuracy-report__recent td{padding:6px}\n'
+        '.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1.6}\n'
+        '.badge--go,.badge--correct{background:rgba(70,190,120,.18);color:#7fe3a4;border:1px solid rgba(70,190,120,.45)}\n'
+        '.badge--maybe{background:rgba(240,190,80,.16);color:#ffd36b;border:1px solid rgba(240,190,80,.42)}\n'
+        '.badge--no,.badge--incorrect{background:rgba(235,90,90,.16);color:#ff9b9b;border:1px solid rgba(235,90,90,.42)}\n'
+        '@media(max-width:560px){.accuracy-report__stats{grid-template-columns:1fr}.accuracy-report__recent th:last-child,.accuracy-report__recent td:last-child{display:none}}\n'
         '</style></head><body>\n'
         + body +
         '\n</body></html>'

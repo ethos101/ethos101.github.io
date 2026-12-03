@@ -19,7 +19,7 @@ locale                   : "en-US"
 rtl                      : # true, false (default) # turns direction of the page into right to left for RTL languages
 title                    : "Willow Creek Observatory"
 title_separator          : "-"
-subtitle                 : # site tagline that appears below site title in masthead
+subtitle                 : "Astrophotography & observing log" # site tagline that appears below site title in masthead
 name                     : # "WCO web log"
 description              : "Astrophotography and observing log from Willow Creek Observatory."
 url                      : "https://willowcreekobservatory.com" # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
@@ -113,52 +113,37 @@ analytics:
 
 # Site Author
 author:
-  name             : "Observatory Log"
-  avatar           : # path of avatar image, e.g. "/assets/images/bio-photo.jpg"
-  bio              : "Neat telescopes on equatorial mounts."
-  location         : "Pine River"
+  name             : "Willow Creek Observatory"
+  avatar           : "/favicon-96x96.png" # path of avatar image, e.g. "/assets/images/bio-photo.jpg"
+  bio              : "Astrophotography and observing notes from a small observatory in Pine River, Minnesota."
+  location         : "Pine River, Minnesota"
   email            :
   links:
-    - label: "Email"
-      icon: "fas fa-fw fa-envelope-square"
-      # url: "mailto:your.name@email.com"
-    - label: "Website"
-      icon: "fas fa-fw fa-link"
-      # url: "https://your-website.com"
-    - label: "Twitter"
-      icon: "fab fa-fw fa-twitter-square"
-      # url: "https://twitter.com/"
-    - label: "Facebook"
-      icon: "fab fa-fw fa-facebook-square"
-      # url: "https://facebook.com/"
-    - label: "GitHub"
-      icon: "fab fa-fw fa-github"
-      # url: "https://github.com/"
-    - label: "Instagram"
-      icon: "fab fa-fw fa-instagram"
-      # url: "https://instagram.com/"
+    - label: "Latest images"
+      icon: "fas fa-fw fa-camera-retro"
+      url: "/after-harvest-moon/"
+    - label: "Stargazing forecast"
+      icon: "fas fa-fw fa-cloud-sun"
+      url: "/about/"
+    - label: "Weather satellite archive"
+      icon: "fas fa-fw fa-satellite"
+      url: "/weather/weather-satellite-ground-station/"
+    - label: "Feed"
+      icon: "fas fa-fw fa-rss"
+      url: "/feed.xml"
 
 # Site Footer
 footer:
   links:
-    - label: "Twitter"
-      icon: "fab fa-fw fa-twitter-square"
-      # url:
-    - label: "Facebook"
-      icon: "fab fa-fw fa-facebook-square"
-      # url:
-    - label: "GitHub"
-      icon: "fab fa-fw fa-github"
-      # url:
-    - label: "GitLab"
-      icon: "fab fa-fw fa-gitlab"
-      # url:
-    - label: "Bitbucket"
-      icon: "fab fa-fw fa-bitbucket"
-      # url:
-    - label: "Instagram"
-      icon: "fab fa-fw fa-instagram"
-      # url:
+    - label: "Latest images"
+      icon: "fas fa-fw fa-camera-retro"
+      url: "/after-harvest-moon/"
+    - label: "Forecast"
+      icon: "fas fa-fw fa-cloud-sun"
+      url: "/about/"
+    - label: "Weather"
+      icon: "fas fa-fw fa-satellite"
+      url: "/weather/weather-satellite-ground-station/"
   since: "2013"
 
 
