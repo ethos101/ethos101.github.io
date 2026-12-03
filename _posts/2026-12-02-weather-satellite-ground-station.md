@@ -6,6 +6,7 @@ description: "A look back at the homebrew NOAA weather satellite station I ran f
 excerpt: "A short look back at the homebrew NOAA weather satellite station I ran from Pine River, Minnesota."
 header:
   teaser: /images/weather/noaa-15-2025-06-23-msa.jpg
+gallery: false
 ---
 
 I first tried a weather satellite ground station from home in Issaquah, Washington, then started it up again after moving to Pine River, Minnesota. I had been imaging through telescopes before that; this was a detour into listening instead.

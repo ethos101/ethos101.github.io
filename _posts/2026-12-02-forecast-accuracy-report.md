@@ -6,6 +6,7 @@ description: "A plain-language look at how accurate the stargazing forecast has 
 excerpt: "A plain-language look at how accurate the stargazing forecast has been, with cloud-cover error, green-night accuracy, and GO call results."
 header:
   teaser: /images/forecast-accuracy.svg
+gallery: false
 ---
 
 {% include accuracy_report.html %}
