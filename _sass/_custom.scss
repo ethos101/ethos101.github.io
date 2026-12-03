@@ -105,6 +105,12 @@ h6,
   clear: none;
 }
 
+.gallery-grid .grid__item,
+.archive-grid .grid__item {
+  content-visibility: auto;
+  contain-intrinsic-size: 320px 360px;
+}
+
 .entries-grid .archive__item {
   display: flex;
   flex-direction: column;
