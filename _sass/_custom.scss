@@ -75,6 +75,13 @@ h6,
   text-align: center;
 }
 
+/* The forecast graphic is a readable chart, not a decorative photo. */
+.layout--single.forecast-page .page__content > p > img {
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+}
+
 /* --------------------------------------------------------------------------
    Archive grid: roomy, consistent image cards
    -------------------------------------------------------------------------- */
