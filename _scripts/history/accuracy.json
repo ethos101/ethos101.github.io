@@ -1,54 +1,54 @@
 {
-  "generated": "2026-12-03T02:00:09-06:00",
+  "generated": "2026-12-04T02:00:08-06:00",
   "criteria": {
     "max_cloud": 30,
     "max_wind": 10,
     "max_gust": 20
   },
   "overall": {
-    "samples": 58,
-    "nights": 12,
-    "cloud_mae": 16.3,
-    "green_accuracy": 83,
-    "go_nights": 15,
-    "go_precision": 100
+    "samples": 64,
+    "nights": 13,
+    "cloud_mae": 18.0,
+    "green_accuracy": 84,
+    "go_nights": 16,
+    "go_precision": 94
   },
   "by_lead": [
     {
       "lead": 0,
-      "n": 12,
-      "cloud_mae": 11.0,
+      "n": 13,
+      "cloud_mae": 10.7,
       "green_accuracy": 92
     },
     {
       "lead": 1,
-      "n": 11,
-      "cloud_mae": 10.0,
-      "green_accuracy": 91
+      "n": 12,
+      "cloud_mae": 9.6,
+      "green_accuracy": 92
     },
     {
       "lead": 2,
-      "n": 10,
-      "cloud_mae": 21.1,
-      "green_accuracy": 90
+      "n": 11,
+      "cloud_mae": 27.2,
+      "green_accuracy": 91
     },
     {
       "lead": 3,
-      "n": 9,
-      "cloud_mae": 15.1,
-      "green_accuracy": 89
+      "n": 10,
+      "cloud_mae": 22.2,
+      "green_accuracy": 90
     },
     {
       "lead": 4,
-      "n": 8,
-      "cloud_mae": 18.9,
-      "green_accuracy": 62
+      "n": 9,
+      "cloud_mae": 17.3,
+      "green_accuracy": 67
     },
     {
       "lead": 5,
-      "n": 7,
-      "cloud_mae": 29.4,
-      "green_accuracy": 57
+      "n": 8,
+      "cloud_mae": 27.2,
+      "green_accuracy": 62
     },
     {
       "lead": 6,
@@ -58,6 +58,28 @@
     }
   ],
   "recent": [
+    {
+      "run_date": "2026-11-29",
+      "date": "2026-11-29",
+      "lead": 0,
+      "forecast": {
+        "cloud": 100.0,
+        "wind": 9.8,
+        "gust": 18.1,
+        "green": false
+      },
+      "actual": {
+        "cloud": 92.7,
+        "wind": 7.6,
+        "gust": 15.2,
+        "green": false
+      },
+      "forecast_rating": "NO",
+      "cloud_error": -7.3,
+      "abs_cloud_error": 7.3,
+      "green_correct": true,
+      "go_correct": true
+    },
     {
       "run_date": "2026-11-28",
       "date": "2026-11-28",
