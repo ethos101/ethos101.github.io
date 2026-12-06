@@ -10,4 +10,6 @@ header:
       url: /after-harvest-moon/
     - label: "Stargazing forecast"
       url: /forecast/
+    - label: "Listen to the WebSDR"
+      url: https://sdr.willowcreekobservatory.com/
 ---

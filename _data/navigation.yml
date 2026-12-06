@@ -6,5 +6,7 @@ main:
     url: /forecast/
   - title: "Weather"
     url: /weather/weather-satellite-ground-station/
+  - title: "WebSDR"
+    url: https://sdr.willowcreekobservatory.com/
   - title: "Archive"
     url: /archive/

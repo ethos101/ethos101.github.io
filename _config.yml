@@ -128,6 +128,9 @@ author:
     - label: "Weather satellite archive"
       icon: "fas fa-fw fa-satellite"
       url: "/weather/weather-satellite-ground-station/"
+    - label: "WebSDR"
+      icon: "fas fa-fw fa-broadcast-tower"
+      url: "https://sdr.willowcreekobservatory.com/"
     - label: "Feed"
       icon: "fas fa-fw fa-rss"
       url: "/feed.xml"
@@ -144,6 +147,9 @@ footer:
     - label: "Weather"
       icon: "fas fa-fw fa-satellite"
       url: "/weather/weather-satellite-ground-station/"
+    - label: "WebSDR"
+      icon: "fas fa-fw fa-broadcast-tower"
+      url: "https://sdr.willowcreekobservatory.com/"
   since: "2013"
 
 
