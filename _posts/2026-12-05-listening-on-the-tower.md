@@ -4,6 +4,8 @@ date: 2026-12-05
 categories: [radio]
 description: "Notes on the new receive-only WebSDR at Willow Creek Observatory: a dual-band base station antenna on the 50-foot tower and a Nooelec NESDR SMArT."
 excerpt: "The observatory has a WebSDR now — a receive-only window on the local 2-meter and 70-centimeter bands, fed from the top of the 50-foot tower."
+header:
+  teaser: /images/websdr-tower.webp
 ---
 
 The observatory has a WebSDR of its own:
@@ -11,6 +13,8 @@ The observatory has a WebSDR of its own:
 [**sdr.willowcreekobservatory.com**](https://sdr.willowcreekobservatory.com/){: target="_blank" rel="noopener noreferrer"}
 
 It is receive-only and open to anyone with a browser. No software to install, no account, no schedule.
+
+![Illustration of the tower at night, topped with a dual-band vertical antenna, with the observatory dome below](/images/websdr-tower.webp)
 
 ## The antenna
 

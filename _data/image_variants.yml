@@ -130,3 +130,8 @@
     path: "/images/variants/weather/noaa-15-2025-06-23-msa-480.jpg"
   - width: 960
     path: "/images/variants/weather/noaa-15-2025-06-23-msa-960.jpg"
+"/images/websdr-tower.webp":
+  - width: 480
+    path: "/images/variants/websdr-tower-480.webp"
+  - width: 960
+    path: "/images/websdr-tower.webp"
