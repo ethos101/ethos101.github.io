@@ -1,63 +1,85 @@
 {
-  "generated": "2026-12-12T02:00:10-06:00",
+  "generated": "2026-12-13T02:00:05-06:00",
   "criteria": {
     "max_cloud": 30,
     "max_wind": 10,
     "max_gust": 20
   },
   "overall": {
-    "samples": 113,
-    "nights": 21,
-    "cloud_mae": 21.9,
-    "green_accuracy": 81,
-    "go_nights": 22,
-    "go_precision": 82
+    "samples": 120,
+    "nights": 22,
+    "cloud_mae": 22.2,
+    "green_accuracy": 82,
+    "go_nights": 24,
+    "go_precision": 75
   },
   "by_lead": [
     {
       "lead": 0,
-      "n": 21,
+      "n": 22,
       "cloud_mae": 13.5,
-      "green_accuracy": 90
+      "green_accuracy": 91
     },
     {
       "lead": 1,
-      "n": 20,
-      "cloud_mae": 15.8,
+      "n": 21,
+      "cloud_mae": 15.4,
       "green_accuracy": 90
     },
     {
       "lead": 2,
-      "n": 19,
-      "cloud_mae": 25.9,
-      "green_accuracy": 84
+      "n": 20,
+      "cloud_mae": 25.7,
+      "green_accuracy": 85
     },
     {
       "lead": 3,
-      "n": 18,
-      "cloud_mae": 23.5,
+      "n": 19,
+      "cloud_mae": 24.6,
       "green_accuracy": 89
     },
     {
       "lead": 4,
-      "n": 17,
-      "cloud_mae": 25.9,
-      "green_accuracy": 65
+      "n": 18,
+      "cloud_mae": 24.8,
+      "green_accuracy": 67
     },
     {
       "lead": 5,
-      "n": 16,
-      "cloud_mae": 30.8,
-      "green_accuracy": 69
+      "n": 17,
+      "cloud_mae": 31.9,
+      "green_accuracy": 65
     },
     {
       "lead": 6,
-      "n": 2,
-      "cloud_mae": 12.4,
-      "green_accuracy": 50
+      "n": 3,
+      "cloud_mae": 25.3,
+      "green_accuracy": 67
     }
   ],
   "recent": [
+    {
+      "run_date": "2026-12-08",
+      "date": "2026-12-08",
+      "lead": 0,
+      "forecast": {
+        "cloud": 37.0,
+        "wind": 5.4,
+        "gust": 15.7,
+        "green": false
+      },
+      "actual": {
+        "cloud": 51.2,
+        "wind": 10.1,
+        "gust": 18.1,
+        "green": false
+      },
+      "forecast_rating": "GO",
+      "cloud_error": 14.2,
+      "abs_cloud_error": 14.2,
+      "green_correct": true,
+      "go_correct": false
+    },
     {
       "run_date": "2026-12-07",
       "date": "2026-12-07",
