@@ -1,54 +1,54 @@
 {
-  "generated": "2026-12-20T02:00:09-06:00",
+  "generated": "2026-12-21T02:00:21-06:00",
   "criteria": {
     "max_cloud": 30,
     "max_wind": 10,
     "max_gust": 20
   },
   "overall": {
-    "samples": 162,
-    "nights": 29,
-    "cloud_mae": 21.6,
-    "green_accuracy": 79,
+    "samples": 168,
+    "nights": 30,
+    "cloud_mae": 21.0,
+    "green_accuracy": 80,
     "go_nights": 34,
     "go_precision": 59
   },
   "by_lead": [
     {
       "lead": 0,
-      "n": 29,
-      "cloud_mae": 15.7,
+      "n": 30,
+      "cloud_mae": 15.2,
       "green_accuracy": 83
     },
     {
       "lead": 1,
-      "n": 28,
-      "cloud_mae": 14.9,
-      "green_accuracy": 89
+      "n": 29,
+      "cloud_mae": 14.4,
+      "green_accuracy": 90
     },
     {
       "lead": 2,
-      "n": 27,
-      "cloud_mae": 20.9,
-      "green_accuracy": 85
+      "n": 28,
+      "cloud_mae": 20.4,
+      "green_accuracy": 86
     },
     {
       "lead": 3,
-      "n": 26,
-      "cloud_mae": 26.0,
+      "n": 27,
+      "cloud_mae": 25.2,
       "green_accuracy": 85
     },
     {
       "lead": 4,
-      "n": 25,
-      "cloud_mae": 22.8,
-      "green_accuracy": 64
+      "n": 26,
+      "cloud_mae": 22.4,
+      "green_accuracy": 65
     },
     {
       "lead": 5,
-      "n": 24,
-      "cloud_mae": 31.0,
-      "green_accuracy": 67
+      "n": 25,
+      "cloud_mae": 29.8,
+      "green_accuracy": 68
     },
     {
       "lead": 6,
@@ -58,6 +58,28 @@
     }
   ],
   "recent": [
+    {
+      "run_date": "2026-12-16",
+      "date": "2026-12-16",
+      "lead": 0,
+      "forecast": {
+        "cloud": 100.0,
+        "wind": 8.8,
+        "gust": 23.7,
+        "green": false
+      },
+      "actual": {
+        "cloud": 98.8,
+        "wind": 7.9,
+        "gust": 14.8,
+        "green": false
+      },
+      "forecast_rating": "NO",
+      "cloud_error": -1.2,
+      "abs_cloud_error": 1.2,
+      "green_correct": true,
+      "go_correct": true
+    },
     {
       "run_date": "2026-12-15",
       "date": "2026-12-15",
