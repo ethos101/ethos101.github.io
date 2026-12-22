@@ -1,54 +1,54 @@
 {
-  "generated": "2026-12-21T02:00:21-06:00",
+  "generated": "2026-12-22T02:00:06-06:00",
   "criteria": {
     "max_cloud": 30,
     "max_wind": 10,
     "max_gust": 20
   },
   "overall": {
-    "samples": 168,
-    "nights": 30,
-    "cloud_mae": 21.0,
-    "green_accuracy": 80,
-    "go_nights": 34,
-    "go_precision": 59
+    "samples": 174,
+    "nights": 31,
+    "cloud_mae": 21.9,
+    "green_accuracy": 78,
+    "go_nights": 36,
+    "go_precision": 61
   },
   "by_lead": [
     {
       "lead": 0,
-      "n": 30,
-      "cloud_mae": 15.2,
-      "green_accuracy": 83
+      "n": 31,
+      "cloud_mae": 16.7,
+      "green_accuracy": 81
     },
     {
       "lead": 1,
-      "n": 29,
-      "cloud_mae": 14.4,
-      "green_accuracy": 90
+      "n": 30,
+      "cloud_mae": 16.5,
+      "green_accuracy": 87
     },
     {
       "lead": 2,
-      "n": 28,
-      "cloud_mae": 20.4,
-      "green_accuracy": 86
+      "n": 29,
+      "cloud_mae": 21.9,
+      "green_accuracy": 83
     },
     {
       "lead": 3,
-      "n": 27,
-      "cloud_mae": 25.2,
-      "green_accuracy": 85
+      "n": 28,
+      "cloud_mae": 24.7,
+      "green_accuracy": 86
     },
     {
       "lead": 4,
-      "n": 26,
-      "cloud_mae": 22.4,
-      "green_accuracy": 65
+      "n": 27,
+      "cloud_mae": 24.0,
+      "green_accuracy": 63
     },
     {
       "lead": 5,
-      "n": 25,
-      "cloud_mae": 29.8,
-      "green_accuracy": 68
+      "n": 26,
+      "cloud_mae": 28.7,
+      "green_accuracy": 69
     },
     {
       "lead": 6,
@@ -58,6 +58,28 @@
     }
   ],
   "recent": [
+    {
+      "run_date": "2026-12-17",
+      "date": "2026-12-17",
+      "lead": 0,
+      "forecast": {
+        "cloud": 73.3,
+        "wind": 6.5,
+        "gust": 12.1,
+        "green": false
+      },
+      "actual": {
+        "cloud": 11.8,
+        "wind": 5.6,
+        "gust": 10.1,
+        "green": true
+      },
+      "forecast_rating": "NO",
+      "cloud_error": -61.5,
+      "abs_cloud_error": 61.5,
+      "green_correct": false,
+      "go_correct": false
+    },
     {
       "run_date": "2026-12-16",
       "date": "2026-12-16",
@@ -693,28 +715,6 @@
       "forecast_rating": "MAYBE",
       "cloud_error": -32.7,
       "abs_cloud_error": 32.7,
-      "green_correct": true,
-      "go_correct": true
-    },
-    {
-      "run_date": "2026-11-17",
-      "date": "2026-11-17",
-      "lead": 0,
-      "forecast": {
-        "cloud": 100.0,
-        "wind": 11.7,
-        "gust": 28.0,
-        "green": false
-      },
-      "actual": {
-        "cloud": 100.0,
-        "wind": 11.1,
-        "gust": 21.3,
-        "green": false
-      },
-      "forecast_rating": "NO",
-      "cloud_error": 0.0,
-      "abs_cloud_error": 0.0,
       "green_correct": true,
       "go_correct": true
     }
