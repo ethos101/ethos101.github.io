@@ -125,9 +125,6 @@ author:
     - label: "Stargazing forecast"
       icon: "fas fa-fw fa-cloud-sun"
       url: "/forecast/"
-    - label: "WebSDR"
-      icon: "fas fa-fw fa-broadcast-tower"
-      url: "https://sdr.willowcreekobservatory.com/"
     - label: "Feed"
       icon: "fas fa-fw fa-rss"
       url: "/feed.xml"
@@ -141,9 +138,6 @@ footer:
     - label: "Stargazing forecast"
       icon: "fas fa-fw fa-cloud-sun"
       url: "/forecast/"
-    - label: "WebSDR"
-      icon: "fas fa-fw fa-broadcast-tower"
-      url: "https://sdr.willowcreekobservatory.com/"
   since: "2013"
 
 
