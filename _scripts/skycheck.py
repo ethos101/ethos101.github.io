@@ -357,6 +357,50 @@ try:
 except Exception as e:
     print(f"note: could not save history ({e})", file=sys.stderr)
 
+def icon(name):
+    """Inline SVG, drawn heavy so it still reads at calendar-cell size.
+
+    The screenshot renderer has no color-emoji font, and a 2px stroke in a
+    24px icon collapses to a speck once it is scaled to 22px.
+    """
+    shapes = {
+        "cloud": '<path d="M7.4 17.4h9.4a3.6 3.6 0 0 0 .2-7.2 5.1 5.1 0 0 0-9.8 1.6 3.2 3.2 0 0 0 .2 5.6z"/>',
+        "wind": (
+            '<path d="M3 8c2.4 0 3.4-2.8 6-2.8S12.6 8 15.2 8 18.4 5.2 21 5.2"/>'
+            '<path d="M3 15.4c2.4 0 3.4-2.8 6-2.8s3.6 2.8 6.2 2.8S18.2 12.6 21 12.6"/>'
+        ),
+        "haze": (
+            '<rect x="3" y="5.6" width="18" height="2.6" rx="1.3"/>'
+            '<rect x="6" y="10.7" width="12" height="2.6" rx="1.3"/>'
+            '<rect x="3" y="15.8" width="18" height="2.6" rx="1.3"/>'
+        ),
+        "moon": '<path d="M14.2 2.8a8.4 8.4 0 1 0 7 13.2A6.6 6.6 0 0 1 14.2 2.8z"/>',
+        "clock": '<circle cx="12" cy="12" r="8"/><path d="M12 7.2V12.2l3.4 2"/>',
+    }
+    if name in ("wind", "clock"):
+        paint = 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'
+    else:
+        paint = 'fill="currentColor" stroke="none"'
+    return f'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" {paint}>{shapes[name]}</svg>'
+
+def icon_text(name):
+    """Fallback text glyphs that render reliably in headless Chrome.
+
+    If the SVG fails to draw, show these instead.
+    """
+    glyphs = {
+        "cloud": "☁",
+        "wind": "💨",
+        "haze": "🌫",
+        "moon": "🌙",
+        "clock": "🕘",
+    }
+    return f'<span style="font-size:1em;vertical-align:-.18em">{glyphs[name]}</span>'
+
+def hm(t):
+    """12-hour clock with an explicit a/p, so 6:30p–6:10a does not look reversed."""
+    return t.strftime("%-I:%M") + ("a" if t.hour < 12 else "p")
+
 # --- month graphic (horizon trails, public-facing) ---
 W = {}
 for t, w in wx.items():
@@ -383,6 +427,7 @@ if last.month == today.month:
 else:
     rng = f"{today:%b %-d}–{last:%b %-d}"
 
+# Build a Sunday-start month grid calendar
 cells = ""
 green_days = []
 for day in dates:
@@ -417,8 +462,8 @@ for day in dates:
     smoke = sum(1 for x in hrs if x[6]) > len(hrs) / 2
     ok = c <= MAX_CLOUD and w < MAX_WIND and g < MAX_GUST and not disagree and not smoke
     cls = "g" if ok else ("y" if c <= 60 and w < 15 else "rd")
-    wxcell = (f'<div class="x">☁ {c:.0f}%{" 🌫" if smoke else ""}</div>'
-              f'<div class="x">💨 {w:.0f}</div>')
+    wxcell = (f'<div class="x">{icon("cloud")} {c:.0f}%{" " + icon("haze") if smoke else ""}</div>'
+              f'<div class="x">{icon("wind")} {w:.0f}</div>')
     if ok:
         green_days.append(day)
     dn = f"{day:%b} {day.day}" if day.day == 1 and day.month != today.month else str(day.day)
@@ -453,7 +498,9 @@ for n, ra, de, f, mo in T:
         return f"{compass} {round(hh)}°"
     pk = max(up, key=lambda t: alt(b, t))
     path = f"{P(up[0])} → {P(pk)} at {pk.strftime('%-I:%M')} → {P(up[-1])}" if pk not in (up[0], up[-1]) else f"{P(up[0])} → {P(up[-1])}"
-    rows.append((int(f), len(up), path, n, ra, de, up[0].strftime("%-I:%M"), (up[-1] + dt.timedelta(minutes=10)).strftime("%-I:%M"), int(mo)))
+    start_t, end_t = up[0], up[-1] + dt.timedelta(minutes=10)
+    # Bare times stay on the chart; the key gets an explicit a/p so the range cannot look reversed.
+    rows.append((int(f), len(up), path, n, ra, de, start_t.strftime("%-I:%M"), end_t.strftime("%-I:%M"), int(mo), hm(start_t), hm(end_t)))
 rows.sort(key=lambda r: (-r[0], -r[1]))
 rows = rows[:5]
 
@@ -473,7 +520,7 @@ for lab2, az in (("N", 0), ("E", 90), ("S", 180), ("W", 270)):
 
 t8 = dt.datetime(Y, M, 15, 20, tzinfo=tz)
 ts = [dt.datetime(Y, M, 15, 18, 30, tzinfo=tz) + dt.timedelta(minutes=15 * i) for i in range(50)]
-for i, (f, _, wpath, n, ra, de, a, z, mo) in enumerate(rows):
+for i, (f, _, wpath, n, ra, de, a, z, mo, _a_ap, _z_ap) in enumerate(rows):
     b = body(ra, de)
     segs = [[]]
     for t in ts:
@@ -502,24 +549,24 @@ for i, (f, _, wpath, n, ra, de, a, z, mo) in enumerate(rows):
 sv += "</svg>"
 
 key = "".join(
-    f'<div class="kr"><span class="kd" style="background:{COL[i]}">{i+1}</span><span class="o">{html.escape(n)}{" 🌙" if mo else ""}</span><span class="t">{a}–{z}</span></div>'
-    for i, (f, _, wpath, n, ra, de, a, z, mo) in enumerate(rows)
+    f'<div class="kr"><span class="kd" style="background:{COL[i]}">{i+1}</span><span class="o">{html.escape(n)}{" " + icon("moon") if mo else ""}</span><span class="t">{a_ap}–{z_ap}</span></div>'
+    for i, (f, _, wpath, n, ra, de, a, z, mo, a_ap, z_ap) in enumerate(rows)
 )
 
 H = f'''<html><head><style>body{{margin:0;background:linear-gradient(#070b1f,#111a3d);font-family:Inter,Helvetica,Arial,sans-serif;color:#e8ecff}}
 .w{{padding:50px 44px}} h1{{font-size:64px;margin:0}} .sub{{font-size:28px;color:#9fb0e6;margin:8px 0 24px}}
 .cal{{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}} .hd{{text-align:center;font-size:24px;color:#7f90c8}}
 .d{{background:#18224a;border-radius:14px;padding:8px 4px;text-align:center;min-height:118px}} .e{{background:none}}
-.dn{{font-size:26px;font-weight:700}} .mo{{font-size:30px;margin:4px 0;display:flex;align-items:center;justify-content:center;gap:4px}} .x{{font-size:22px;color:#c9d3f5}} .nf{{color:#56638f}} .ml2{{font-size:19px;color:#ffe9a8}}
+.dn{{font-size:26px;font-weight:700}} .mo{{font-size:30px;margin:4px 0;display:flex;align-items:center;justify-content:center;gap:4px}} .x{{font-size:22px;color:#c9d3f5;text-align:center}} .nf{{color:#56638f}} .ml2{{font-size:19px;color:#ffe9a8}}
 .g{{background:#155c3a;outline:3px solid #3ddc84}} .y{{background:#5a4a14}} .rd{{background:#4a1d26}} .p{{opacity:.35}}
 .k{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 30px}} .ch{{font-size:26px;padding:6px 16px;border-radius:12px}} .g2{{background:#155c3a;outline:3px solid #3ddc84}} .y2{{background:#5a4a14}} .r2{{background:#4a1d26}} .kt{{font-size:24px;color:#9fb0e6;width:100%}} h2{{font-size:44px;color:#ffd36b;margin:0 0 6px}} .h2s{{font-size:26px;color:#9fb0e6;margin:0 0 16px;line-height:1.45}}
 .c{{background:#18224a;border-radius:22px;padding:14px 26px}}
-.sk{{text-align:center}} .kr{{display:flex;align-items:center;font-size:34px;line-height:1.8;border-bottom:1px solid #26315e}} .kd{{width:44px;height:44px;border-radius:22px;color:#0b1230;font-weight:800;text-align:center;line-height:44px;margin-right:16px}} .f{{font-size:27px;color:#9fb0e6;margin-top:22px;line-height:1.6}} .o{{flex:1}} .t{{width:200px;text-align:right;color:#9fb0e6}}</style></head><body><div class="w">
+.sk{{text-align:center}} .kr{{display:flex;align-items:center;font-size:34px;line-height:1.8;border-bottom:1px solid #26315e}} .kd{{width:44px;height:44px;border-radius:22px;color:#0b1230;font-weight:800;text-align:center;line-height:44px;margin-right:16px}} .f{{font-size:27px;color:#9fb0e6;margin-top:22px;line-height:1.6}} .o{{flex:1}} .t{{flex:none;width:13.5ch;text-align:right;color:#9fb0e6;white-space:nowrap}} .ic{{width:1em;height:1em;vertical-align:-.18em;display:inline-block}}</style></head><body><div class="w">
 <h1>Go / No-Go</h1><div class="sub">{PLACE} · Deep-sky targets · {rng} · updated {today:%b %-d}</div>
 <div class="cal">{"".join(f'<div class="hd">{x}</div>' for x in "SMTWTFS")}{pad}{cells}</div>
-<div class="k"><span class="ch g2">Clear + calm</span><span class="ch y2">Iffy</span><span class="ch r2">No</span><span class="kt">Moon icon + when it rises/sets 6 PM–midnight · ☁ weighted cloud % · 💨 wind mph · 🌫 smoke/haze · green = 6–11 PM weighted average · yellow also means models disagree</span></div>
+<div class="k"><span class="ch g2">Clear + calm</span><span class="ch y2">Iffy</span><span class="ch r2">No</span><span class="kt">Moon icon + when it rises/sets 6 PM–midnight · {icon("cloud")} weighted cloud % · {icon("wind")} wind mph · {icon("haze")} smoke/haze · green = 6–11 PM weighted average · yellow also means models disagree</span></div>
 <h2>Top 5 targets · sky at 8 PM</h2><div class="h2s">A short list: the 5 most fun deep-sky targets that are up after the sky is fully dark (sun 18° down, {dark[0].strftime('%-I:%M')} mid-month). Dots show 8 PM.</div><div class="sk">{sv}</div><div class="c">{key}</div>
-<div class="f"><div>🕘 Times PM, mid-month (~1 hr earlier by {LAB[:3]} {nd})</div><div>Map = looking straight up, N at top. Center = overhead. Trails = path through the dark night, labels = start/end of darkness or rise/set. White square = midnight.</div><div>🌙 = still visible with the moon up · Weather data: Open-Meteo (CC BY 4.0) · Forecast guidance only</div></div></div></body></html>'''
+<div class="f"><div>{icon("clock")} Mid-month (~1 hr earlier by {LAB[:3]} {nd})</div><div>Map = looking straight up, N at top. Center = overhead. Trails = path through the dark night, labels = start/end of darkness or rise/set. White square = midnight.</div><div>{icon("moon")} = still visible with the moon up · Weather data: Open-Meteo (CC BY 4.0) · Forecast guidance only</div></div></div></body></html>'''
 
 html_path = os.path.join(HERE, "month.html")
 png_name = f"month_{LAB[:3].lower()}.png"
