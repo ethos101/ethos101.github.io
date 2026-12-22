@@ -585,6 +585,25 @@ for i, (f, _, wpath, n, ra, de, a, z, mo, _a_ap, _z_ap) in enumerate(rows):
         alh = alt(b, th)
         hx, hy = xy(alh, math.degrees(b.az))
         sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="7" fill="{COL[i]}"/><text x="{hx+12:.0f}" y="{hy-10:.0f}" font-size="24" fill="{COL[i]}" font-weight="700">{lbl}</text>'
+    # Add intermediate altitude markers (30°, 45°, 60°) with labels for easier orientation
+    # Only mark altitudes that the target actually reaches during dark hours
+    for alt_deg in [30, 45, 60]:
+        t30 = None
+        for t in demo_dark:
+            if alt(b, t) >= alt_deg and (t30 is None or alt(b, t) < alt(b, t30)):
+                t30 = t
+        if t30:
+            alh = alt(b, t30)
+            hx, hy = xy(alh, math.degrees(b.az))
+            sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="4" fill="#ffffff" stroke="{COL[i]}" stroke-width="1"/>'
+            sv += f'<text x="{hx+10:.0f}" y="{hy-12:.0f}" font-size="16" fill="#c9d3f5" opacity=".8">{alt_deg}°</text>'
+    # Mark culmination (highest point) with a special indicator - best observing time!
+    culm_time = max(demo_dark, key=lambda t: alt(b, t)) if demo_dark else None
+    if culm_time and alt(b, culm_time) > 0:
+        alh = alt(b, culm_time)
+        hx, hy = xy(alh, math.degrees(b.az))
+        sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="5" fill="#ffd36b" stroke="#ffffff" stroke-width="1"/>'
+        sv += f'<text x="{hx+8:.0f}" y="{hy-14:.0f}" font-size="14" fill="#ffd36b" font-weight="bold">{round(alh)}°</text>'
     # Midnight marker using demo_dark
     tm = max(demo_dark, key=lambda t: alt(b, t)) if demo_dark else dt.datetime(Y, M, 15, 12, tzinfo=tz)
     am = alt(b, tm)
@@ -614,9 +633,9 @@ H = f'''<html><head><style>body{{margin:0;background:linear-gradient(#070b1f,#11
 .sk{{text-align:center}} .kr{{display:flex;align-items:center;font-size:34px;line-height:1.8;border-bottom:1px solid #26315e}} .kd{{width:44px;height:44px;border-radius:22px;color:#0b1230;font-weight:800;text-align:center;line-height:44px;margin-right:16px}} .f{{font-size:27px;color:#9fb0e6;margin-top:22px;line-height:1.6}} .o{{flex:1}} .t{{flex:none;width:13.5ch;text-align:right;color:#9fb0e6;white-space:nowrap}} .ic{{width:1em;height:1em;vertical-align:-.18em;display:inline-block}}</style></head><body><div class="w">
 <h1>Go / No-Go</h1><div class="sub">{PLACE} · Deep-sky targets · {rng} · updated {today:%b %-d}</div>
 <div class="cal">{"".join(f'<div class="hd">{x}</div>' for x in "SMTWTFS")}{pad}{cells}</div>
-<div class="k"><span class="ch g2">Clear + calm</span><span class="ch y2">Iffy</span><span class="ch r2">No</span><span class="kt">Moon icon + when it rises/sets 6 PM–midnight · {icon("cloud")} weighted cloud % · {icon("wind")} wind mph · {icon("haze")} smoke/haze · green = 6–11 PM weighted average · yellow also means models disagree</span></div>
-<h2>Top 5 targets · sky at 8 PM</h2><div class="h2s">A short list: the 5 most fun deep-sky targets that are up after the sky is fully dark (sun 18° down, {dark[0].strftime('%-I:%M')} mid-month). Trails shown for a forecast night.</div><div class="sk">{sv}</div><div class="c">{key}</div>
-<div class="f"><div>{icon("clock")} Demo night ({demo_day.strftime("%b %-d")}) · trails for a forecast night</div><div>Map = looking straight up, N at top. Center = overhead. Trails = path through the dark night, labels = start/end of darkness or rise/set. White square = midnight.</div><div>{icon("moon")} = still visible with the moon up · Weather data: Open-Meteo (CC BY 4.0) · Forecast guidance only</div></div></div></body></html>'''
+<div class="k"><span class="ch g2">Clear + calm</span><span class="ch y2">Iffy</span><span class="ch r2">No</span><span class="kt">Moon icon + when it rises/sets 6 PM–midnight · {icon("cloud")} weighted cloud % · {icon("wind")} wind mph · {icon("haze")} smoke/haze · green = 6–11 PM weighted average · yellow also means models disagree</span></div><div class="c" style="margin-top:12px"><span style="font-size:14px;color:#9fb0e6;margin-right:12px">■ White dots: 30°/45°/60° altitude markers</span><span style="font-size:14px;color:#ffd36b;margin-right:12px">■ Gold dot: culmination (highest point)</span><span style="font-size:14px;color:#c9d3f5">Labels show altitude at those points</span></div>
+<h2>Top 5 targets · sky at 8 PM</h2><div class="h2s">A short list: the 5 most fun deep-sky targets that are up after the sky is fully dark (sun 18° down, {dark[0].strftime('%-I:%M')} mid-month). Trails shown for a forecast night. White dots = 30°, 45°, 60° altitude markers • Gold dot = culmination (highest point, best observing time) • Labels show altitude at those points.</div><div class="sk">{sv}</div><div class="c">{key}</div>
+<div class="f"><div>{icon("clock")} Demo night ({demo_day.strftime("%b %-d")}) · trails for a forecast night</div><div>Map = looking straight up, N at top. Center = overhead. Trails = path through the dark night, labels = start/end of darkness or rise/set. White square = midnight. White dots = 30°, 45°, 60° altitude markers • Gold dot = culmination (highest point) • Labels show altitude at those points.</div><div>{icon("moon")} = still visible with the moon up · Weather data: Open-Meteo (CC BY 4.0) · Forecast guidance only</div></div></div></body></html>'''
 
 html_path = os.path.join(HERE, "month.html")
 png_name = f"month_{LAB[:3].lower()}.png"
