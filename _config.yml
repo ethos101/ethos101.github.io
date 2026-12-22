@@ -119,9 +119,6 @@ author:
   location         : "Pine River, Minnesota"
   email            :
   links:
-    - label: "Latest images"
-      icon: "fas fa-fw fa-camera-retro"
-      url: "/after-harvest-moon/"
     - label: "Stargazing forecast"
       icon: "fas fa-fw fa-cloud-sun"
       url: "/forecast/"
@@ -132,9 +129,6 @@ author:
 # Site Footer
 footer:
   links:
-    - label: "Latest images"
-      icon: "fas fa-fw fa-camera-retro"
-      url: "/after-harvest-moon/"
     - label: "Stargazing forecast"
       icon: "fas fa-fw fa-cloud-sun"
       url: "/forecast/"
