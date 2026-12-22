@@ -4,8 +4,9 @@
 Usage: ./skycheck.py [nights=7] [min_alt_deg=30]
 
 Prints GO nights (personal 30° cutoff, sessions end at midnight) and
-writes this month's Go/No-Go page (horizon trails, public-facing wording)
-as month_<mon>.png in this folder.
+writes this month's Go/No-Go page as month_<mon>.png. The sky chart is
+evening only (dark until 11 PM) and shows the highest targets that clear
+the altitude cutoff, so you can see where to look before bed.
 """
 import os, sys, subprocess, shutil
 
@@ -479,31 +480,6 @@ else:
     pad_after = ""
 cells += pad_after
 
-t0 = dt.datetime(Y, M, 15, 12, tzinfo=tz)
-dark, t = [], t0
-while t < t0 + dt.timedelta(hours=19):
-    if alt(sun, t) < -18:
-        dark.append(t)
-    t += dt.timedelta(minutes=10)
-
-rows = []
-for n, ra, de, f, mo in T:
-    b = body(ra, de)
-    up = [t for t in dark if alt(b, t) > 0]
-    if len(up) < 6:
-        continue
-    def P(t, b=b):
-        hh = alt(b, t)
-        compass = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][int((math.degrees(b.az) + 22.5) % 360 // 45)]
-        return f"{compass} {round(hh)}°"
-    pk = max(up, key=lambda t: alt(b, t))
-    path = f"{P(up[0])} → {P(pk)} at {pk.strftime('%-I:%M')} → {P(up[-1])}" if pk not in (up[0], up[-1]) else f"{P(up[0])} → {P(up[-1])}"
-    start_t, end_t = up[0], up[-1] + dt.timedelta(minutes=10)
-    # Bare times stay on the chart; the key gets an explicit a/p so the range cannot look reversed.
-    rows.append((int(f), len(up), path, n, ra, de, start_t.strftime("%-I:%M"), end_t.strftime("%-I:%M"), int(mo), hm(start_t), hm(end_t)))
-rows.sort(key=lambda r: (-r[0], -r[1]))
-rows = rows[:5]
-
 R, C = 440, 480
 COL = ["#f2b632", "#3fa7f5", "#e8573f", "#46c96b", "#e0e0e0"]
 
@@ -556,138 +532,124 @@ else:
                 best_score = score
                 best_day = day
     demo_day = best_day if best_day else today
-demo_tt = dt.datetime(demo_day.year, demo_day.month, demo_day.day, 21, tzinfo=tz)
-demo_obs = ephem.Date(demo_tt.astimezone(dt.timezone.utc).replace(tzinfo=None))
-demo_ts = [dt.datetime(demo_day.year, demo_day.month, demo_day.day, 18, tzinfo=tz) + dt.timedelta(minutes=15 * i) for i in range(50)]
 
-# Define twilight thresholds (in degrees below horizon)
-TWILIGHT_LEVELS = {
-    "civil": -6,      # Civil twilight: bright enough to see without artificial light
-    "nautical": -12,  # Nautical twilight: dim, some stars visible
-    "astronomical": -18  # Astronomical: dark enough for most astronomy
-}
+# Evening chart only: dark enough to observe, and before 11 PM.
+# One numbered dot (8 PM) and an arrow toward bedtime. Direction lives in the key.
+BEDTIME_HOUR, GLANCE_HOUR = 23, 20
+bedtime = dt.datetime(demo_day.year, demo_day.month, demo_day.day, BEDTIME_HOUR, tzinfo=tz)
+glance_clock = dt.datetime(demo_day.year, demo_day.month, demo_day.day, GLANCE_HOUR, tzinfo=tz)
+day_start = dt.datetime(demo_day.year, demo_day.month, demo_day.day, 15, tzinfo=tz)
 
-demo_twilight = {}
-for level, threshold in TWILIGHT_LEVELS.items():
-    demo_twilight[level] = []
-    t = demo_tt
-    while t < demo_tt + dt.timedelta(hours=19):
-        if alt(sun, t) <= threshold:
-            demo_twilight[level].append(t)
+def first_below(threshold):
+    t = day_start
+    while t <= bedtime:
+        if alt(sun, t) < threshold:
+            return t
         t += dt.timedelta(minutes=10)
+    return None
 
-# Get the start times of each twilight period for markers
-demo_twilight_starts = {}
-for level in TWILIGHT_LEVELS.values():
-    for t in demo_ts:
-        if alt(sun, t) <= level:
-            demo_twilight_starts[level] = t
-            break
+begin = first_below(-18) or first_below(-12) or dt.datetime(demo_day.year, demo_day.month, demo_day.day, 18, tzinfo=tz)
+if begin > bedtime:
+    begin = dt.datetime(demo_day.year, demo_day.month, demo_day.day, 18, tzinfo=tz)
+eve = []
+t = begin
+while t <= bedtime:
+    eve.append(t)
+    t += dt.timedelta(minutes=10)
+dot_when = "8 PM" if begin <= glance_clock else hm(begin)
 
-# Calculate dark hours (astronomical darkness) for trail drawing
-demo_dark, demo_t = [], demo_tt
-while demo_t < demo_tt + dt.timedelta(hours=19):
-    if alt(sun, demo_t) < -18:
-        demo_dark.append(demo_t)
-    demo_t += dt.timedelta(minutes=10)
+def compass_at(b, t):
+    hh = alt(b, t)
+    names = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+    return names[int((math.degrees(b.az) + 22.5) % 360 // 45)], round(hh)
 
-# Use demo_dark and demo_ts for trail drawing instead of hardcoded Dec 15 values
-for i, (f, _, wpath, n, ra, de, a, z, mo, _a_ap, _z_ap) in enumerate(rows):
+def evening_track(b):
+    """Useful path: at or above the altitude cutoff between dusk and 11 PM."""
+    up = [t for t in eve if alt(b, t) >= MIN_ALT]
+    if len(up) < min(6, len(eve)):  # about an hour, or the whole short window
+        return None
+    if glance_clock in up:
+        mark = glance_clock
+    elif glance_clock < up[0]:
+        mark = up[0]
+    else:
+        mark = min(up, key=lambda t: abs((t - glance_clock).total_seconds()))
+    comp, deg = compass_at(b, mark)
+    where = f"{comp} {deg}°"
+    climbs_late = up[0] > glance_clock
+    drops = up[-1] + dt.timedelta(minutes=10) < bedtime
+    if climbs_late and drops:
+        where += f" · {hm(up[0])}–{hm(up[-1] + dt.timedelta(minutes=10))}"
+    elif climbs_late:
+        where += f" · from {hm(up[0])}"
+    elif drops:
+        where += f" · til {hm(up[-1] + dt.timedelta(minutes=10))}"
+    return up, mark, where, deg
+
+# Highest first, not "most fun." Fun only breaks a tie, and a fun 1–2 target
+# doesn't take a slot while five better-rated ones are also well up.
+picked = []
+for n, ra, de, f, mo in T:
+    tr = evening_track(body(ra, de))
+    if not tr:
+        continue
+    up, mark, where, deg = tr
+    picked.append((deg, int(f), len(up), n, ra, de, int(mo), where))
+preferred = [r for r in picked if r[1] >= 3]
+pool = preferred if len(preferred) >= 5 else picked
+pool.sort(key=lambda r: (-r[0], -r[1], -r[2]))
+rows = pool[:5]
+
+sv += "<defs>"
+for i, col in enumerate(COL):
+    sv += (
+        f'<marker id="ah{i}" markerWidth="12" markerHeight="12" refX="10" refY="6" '
+        f'orient="auto" markerUnits="userSpaceOnUse">'
+        f'<path d="M0,1 L11,6 L0,11 Z" fill="{col}"/>'
+        f"</marker>"
+    )
+sv += "</defs>"
+for lab, aalt in (("60°", 60), ("30°", 30)):
+    x, y = xy(aalt + 2, 48)
+    sv += (
+        f'<text x="{x:.0f}" y="{y:.0f}" fill="#8ea0d4" font-size="20" font-weight="700" '
+        f'text-anchor="middle" stroke="#0b1230" stroke-width="5" paint-order="stroke">{lab}</text>'
+    )
+
+dots = []
+for i, (_deg, f, _, n, ra, de, mo, where) in enumerate(rows):
     b = body(ra, de)
-    # Draw trails for the real clear night from forecast instead of mid-month
+    up, mark, _where, _deg2 = evening_track(b)
     segs = [[]]
-    for t in demo_ts:
+    for t in eve:
         al = alt(b, t)
-        if al > 0:
+        if al >= MIN_ALT:
             segs[-1].append(xy(al, math.degrees(b.az)))
         elif segs[-1]:
             segs.append([])
-    for sg in segs:
-        if len(sg) > 1:
-            sv += f'<polyline points="{" ".join(f"{x:.0f},{y:.0f}" for x,y in sg)}" fill="none" stroke="{COL[i]}" stroke-width="5" stroke-opacity=".9" stroke-linecap="round"/>'
-    # Use demo_dark for upw calculation instead of hardcoded Dec 15/16
-    upw = [t for t in demo_dark if alt(b, t) > 0]
-    for th, lbl in ((upw[0], a), (upw[-1], z)) if upw else ():
-        alh = alt(b, th)
-        hx, hy = xy(alh, math.degrees(b.az))
-        sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="7" fill="{COL[i]}"/><text x="{hx+12:.0f}" y="{hy-10:.0f}" font-size="24" fill="{COL[i]}" font-weight="700">{lbl}</text>'
-    # Add intermediate altitude markers (30°, 45°, 60°) with labels for easier orientation
-    # Only mark altitudes that the target actually reaches during dark hours
-    for alt_deg in [30, 45, 60]:
-        t30 = None
-        for t in demo_dark:
-            if alt(b, t) >= alt_deg and (t30 is None or alt(b, t) < alt(b, t30)):
-                t30 = t
-        if t30:
-            alh = alt(b, t30)
-            hx, hy = xy(alh, math.degrees(b.az))
-            sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="4" fill="#ffffff" stroke="{COL[i]}" stroke-width="1"/>'
-            sv += f'<text x="{hx+10:.0f}" y="{hy-12:.0f}" font-size="16" fill="#c9d3f5" opacity=".8">{alt_deg}°</text>'
-    # Mark culmination (highest point) with a special indicator - best observing time!
-    culm_time = max(demo_dark, key=lambda t: alt(b, t)) if demo_dark else None
-    if culm_time and alt(b, culm_time) > 0:
-        alh = alt(b, culm_time)
-        hx, hy = xy(alh, math.degrees(b.az))
-        sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="5" fill="#ffd36b" stroke="#ffffff" stroke-width="1"/>'
-        sv += f'<text x="{hx+8:.0f}" y="{hy-14:.0f}" font-size="14" fill="#ffd36b" font-weight="bold">{round(alh)}°</text>'
-    # Add twilight indicators - show when the sky becomes dark enough for astronomy
-    # Civil twilight (sun -6°): still bright, not ideal for deep-sky
-    if "civil" in demo_twilight_starts and alt(b, demo_twilight_starts["civil"]) > 0:
-        hx, hy = xy(alt(b, demo_twilight_starts["civil"]), math.degrees(b.az))
-        sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="3" fill="#ff6b6b" stroke="#ffffff" stroke-width="1"/>'
-    # Nautical twilight (sun -12°): dim, some stars visible
-    if "nautical" in demo_twilight_starts and alt(b, demo_twilight_starts["nautical"]) > 0:
-        hx, hy = xy(alt(b, demo_twilight_starts["nautical"]), math.degrees(b.az))
-        sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="3" fill="#46c96b" stroke="#ffffff" stroke-width="1"/>'
-    # Astronomical twilight (sun -18°): dark enough for most astronomy
-    if "astronomical" in demo_twilight_starts and alt(b, demo_twilight_starts["astronomical"]) > 0:
-        hx, hy = xy(alt(b, demo_twilight_starts["astronomical"]), math.degrees(b.az))
-        sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="3" fill="#ffd36b" stroke="#ffffff" stroke-width="1"/>'
-
-    # Add moon interference indicators - show when the moon will be up during dark hours
-    # Calculate moon altitude at each time step during dark period
-    moon_up_times = []
-    for t in demo_dark:
-        obs.date = ephem.Date(t.astimezone(dt.timezone.utc).replace(tzinfo=None))
-        moon.compute(obs)
-        if moon.alt > 0:
-            moon_up_times.append((t, moon.alt))
-
-    # Mark moon rise (start of interference) - red dot with warning icon
-    if moon_up_times:
-        first_moon_time = min(moon_up_times, key=lambda x: x[0])
-        hx, hy = xy(first_moon_time[1], math.degrees(b.az))
-        sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="3" fill="#e8573f" stroke="#ffffff" stroke-width="1"/>'
-
-    # Mark moon set (end of interference) - green dot
-    if moon_up_times:
-        last_moon_time = max(moon_up_times, key=lambda x: x[0])
-        hx, hy = xy(last_moon_time[1], math.degrees(b.az))
-        sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="3" fill="#46c96b" stroke="#ffffff" stroke-width="1"/>'
-
-    # Add text label for moon interference period if moon is up during dark hours
-    if len(moon_up_times) > 0:
-        first_moon_time = min(moon_up_times, key=lambda x: x[0])
-        last_moon_time = max(moon_up_times, key=lambda x: x[0])
-        # Add moon interference warning label near culmination point
-        culm_hx, culm_hy = xy(alt(b, culm_time), math.degrees(b.az))
-        sv += f'<text x="{culm_hx+15:.0f}" y="{culm_hy-20:.0f}" font-size="12" fill="#e8573f" opacity=".9" text-anchor="middle">🌙 Moon: {first_moon_time[1]:.0f}°-{last_moon_time[1]:.0f}°</text>'
-    # Midnight marker using demo_dark
-    tm = max(demo_dark, key=lambda t: alt(b, t)) if demo_dark else dt.datetime(Y, M, 15, 12, tzinfo=tz)
-    am = alt(b, tm)
-    if am > 0:
-        mx, my = xy(am, math.degrees(b.az))
-        sv += f'<rect x="{mx-9:.0f}" y="{my-9:.0f}" width="18" height="18" fill="none" stroke="#ffffff" stroke-width="3"/>'
-    # Demo point for 8 PM (mid-month reference)
-    tt = demo_tt if alt(b, demo_tt) > 0 else max(demo_ts, key=lambda t: alt(b, t))
-    al = alt(b, tt)
-    x, y = xy(al, math.degrees(b.az))
-    sv += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="11" fill="{COL[i]}" stroke="#0b1230" stroke-width="3"/>'
+    drawn = [sg for sg in segs if len(sg) > 1]
+    for j, sg in enumerate(drawn):
+        end = f' marker-end="url(#ah{i})"' if j == len(drawn) - 1 else ""
+        pts = " ".join(f"{x:.0f},{y:.0f}" for x, y in sg)
+        sv += (
+            f'<polyline points="{pts}" fill="none" stroke="{COL[i]}" stroke-width="6" '
+            f'stroke-linecap="round" stroke-linejoin="round"{end}/>'
+        )
+    al = alt(b, mark)
+    dots.append((i, *xy(al, math.degrees(b.az))))
+for i, x, y in dots:
+    sv += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="18" fill="{COL[i]}" stroke="#0b1230" stroke-width="3"/>'
+    sv += (
+        f'<text x="{x:.0f}" y="{y:.0f}" fill="#0b1230" font-size="22" font-weight="800" '
+        f'text-anchor="middle" dominant-baseline="central">{i + 1}</text>'
+    )
 sv += "</svg>"
 
 key = "".join(
-    f'<div class="kr"><span class="kd" style="background:{COL[i]}">{i+1}</span><span class="o">{html.escape(n)}{" " + icon("moon") if mo else ""}</span><span class="t">{a_ap}–{z_ap}</span></div>'
-    for i, (f, _, wpath, n, ra, de, a, z, mo, a_ap, z_ap) in enumerate(rows)
+    f'<div class="kr"><span class="kd" style="background:{COL[i]}">{i+1}</span>'
+    f'<span class="o">{html.escape(n)}{" " + icon("moon") if mo else ""}</span>'
+    f'<span class="t">{html.escape(where)}</span></div>'
+    for i, (_deg, f, _, n, ra, de, mo, where) in enumerate(rows)
 )
 
 H = f'''<html><head><style>body{{margin:0;background:linear-gradient(#070b1f,#111a3d);font-family:Inter,Helvetica,Arial,sans-serif;color:#e8ecff}}
@@ -698,12 +660,12 @@ H = f'''<html><head><style>body{{margin:0;background:linear-gradient(#070b1f,#11
 .g{{background:#155c3a;outline:3px solid #3ddc84}} .y{{background:#5a4a14}} .rd{{background:#4a1d26}} .p{{opacity:.35}}
 .k{{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 30px}} .ch{{font-size:26px;padding:6px 16px;border-radius:12px}} .g2{{background:#155c3a;outline:3px solid #3ddc84}} .y2{{background:#5a4a14}} .r2{{background:#4a1d26}} .kt{{font-size:24px;color:#9fb0e6;width:100%}} h2{{font-size:44px;color:#ffd36b;margin:0 0 6px}} .h2s{{font-size:26px;color:#9fb0e6;margin:0 0 16px;line-height:1.45}}
 .c{{background:#18224a;border-radius:22px;padding:14px 26px}}
-.sk{{text-align:center}} .kr{{display:flex;align-items:center;font-size:34px;line-height:1.8;border-bottom:1px solid #26315e}} .kd{{width:44px;height:44px;border-radius:22px;color:#0b1230;font-weight:800;text-align:center;line-height:44px;margin-right:16px}} .f{{font-size:27px;color:#9fb0e6;margin-top:22px;line-height:1.6}} .o{{flex:1}} .t{{flex:none;width:13.5ch;text-align:right;color:#9fb0e6;white-space:nowrap}} .ic{{width:1em;height:1em;vertical-align:-.18em;display:inline-block}}</style></head><body><div class="w">
+.sk{{text-align:center}} .kr{{display:flex;align-items:center;font-size:34px;line-height:1.8;border-bottom:1px solid #26315e}} .kd{{width:44px;height:44px;border-radius:22px;color:#0b1230;font-weight:800;text-align:center;line-height:44px;margin-right:16px}} .f{{font-size:27px;color:#9fb0e6;margin-top:22px;line-height:1.6}} .o{{flex:1}} .t{{flex:none;margin-left:16px;text-align:right;color:#d5def8;white-space:nowrap;font-size:28px}} .ic{{width:1em;height:1em;vertical-align:-.18em;display:inline-block}}</style></head><body><div class="w">
 <h1>Go / No-Go</h1><div class="sub">{PLACE} · Deep-sky targets · {rng} · updated {today:%b %-d}</div>
 <div class="cal">{"".join(f'<div class="hd">{x}</div>' for x in "SMTWTFS")}{pad}{cells}</div>
-<div class="k"><span class="ch g2">Clear + calm</span><span class="ch y2">Iffy</span><span class="ch r2">No</span><span class="kt">Moon icon + when it rises/sets 6 PM–midnight · {icon("cloud")} weighted cloud % · {icon("wind")} wind mph · {icon("haze")} smoke/haze · green = 6–11 PM weighted average · yellow also means models disagree</span></div><div class="c" style="margin-top:12px"><span style="font-size:14px;color:#9fb0e6;margin-right:12px">■ White dots: 30°/45°/60° altitude markers</span><span style="font-size:14px;color:#ffd36b;margin-right:12px">■ Gold dot: culmination (highest point)</span><span style="font-size:14px;color:#c9d3f5;margin-right:12px">■ Red dot: civil twilight starts (sun -6°)</span><span style="font-size:14px;color:#46c96b;margin-right:12px">■ Green dot: nautical twilight starts (sun -12°)</span><span style="font-size:14px;color:#ffd36b;margin-right:12px">■ Yellow dot: astronomical twilight starts (sun -18°)</span><span style="font-size:14px;color:#e8573f;margin-right:12px">■ Red dot: moon rise (interference starts)</span><span style="font-size:14px;color:#46c96b;margin-right:12px">■ Green dot: moon set (interference ends)</span><span style="font-size:14px;color:#ffe9a8">🌙 Moon altitude range label</span><span style="font-size:14px;color:#c9d3f5">Labels show altitude at those points</span></div>
-<h2>Top 5 targets · sky at 8 PM</h2><div class="h2s">A short list: the 5 most fun deep-sky targets that are up after the sky is fully dark (sun 18° down, {dark[0].strftime('%-I:%M')} mid-month). Trails shown for a forecast night. White dots = 30°, 45°, 60° altitude markers • Gold dot = culmination (highest point, best observing time) • Red dot = civil twilight (sun -6°, still bright) • Green dot = nautical twilight (sun -12°, dim) • Yellow dot = astronomical twilight (sun -18°, dark enough for astronomy) • Moon interference indicators: red dot when moon rises (interference starts), green dot when moon sets (interference ends), 🌙 label shows moon altitude range during dark hours</div><div class="sk">{sv}</div><div class="c">{key}</div>
-<div class="f"><div>{icon("clock")} Demo night ({demo_day.strftime("%b %-d")}) · trails for a forecast night</div><div>Map = looking straight up, N at top. Center = overhead. Trails = path through the dark night, labels = start/end of darkness or rise/set. White square = midnight. White dots = 30°/45°/60° altitude markers • Gold dot = culmination (highest point) • Red dot = civil twilight (sun -6°, still bright) • Green dot = nautical twilight (sun -12°, dim) • Yellow dot = astronomical twilight (sun -18°, dark enough for astronomy) • Moon indicators: red/green dots show when moon rises/sets during dark hours, 🌙 label shows moon altitude range. Labels show altitude at those points.</div><div>{icon("moon")} = still visible with the moon up · Weather data: Open-Meteo (CC BY 4.0) · Forecast guidance only</div></div></div></body></html>'''
+<div class="k"><span class="ch g2">Clear + calm</span><span class="ch y2">Iffy</span><span class="ch r2">No</span><span class="kt">Moon icon + when it rises/sets 6 PM–midnight · {icon("cloud")} weighted cloud % · {icon("wind")} wind mph · {icon("haze")} smoke/haze · green = 6–11 PM weighted average · yellow also means models disagree</span></div>
+<h2>Where to look before 11</h2><div class="h2s">Highest 5 that clear {MIN_ALT:.0f}° on {demo_day.strftime("%b %-d")}. Number is {dot_when}, or when it climbs past {MIN_ALT:.0f}°. Arrow is 11 PM. Rings are 30° and 60° up.</div><div class="sk">{sv}</div><div class="c">{key}</div>
+<div class="f"><div>{icon("clock")} {demo_day.strftime("%b %-d")} · dark until 11 PM · looking straight up, N at top, center overhead</div><div>{icon("moon")} = still worth it with the moon up · Weather data: Open-Meteo (CC BY 4.0) · Forecast guidance only</div></div></div></body></html>'''
 
 html_path = os.path.join(HERE, "month.html")
 png_name = f"month_{LAB[:3].lower()}.png"

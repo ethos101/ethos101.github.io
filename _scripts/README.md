@@ -27,7 +27,11 @@ The target list lives in `../_data/targets.json`:
 ```
 
 - `ra`/`dec` are J2000 coordinates (`HH:MM:SS`, `DD:MM:SS`).
-- `fun` is 1–5 and controls the top-5 ordering.
+- `fun` is 1–5. The text forecast uses it to pick a target on a GO night.
+  The sky chart does not: it shows the 5 targets highest before 11 PM, as
+  long as they clear the altitude cutoff (30° unless you pass another).
+  Fun only breaks a tie, and a fun 1–2 target waits until fewer than five
+  better-rated ones are up.
 - `moon_ok` means the target is still worthwhile with the moon up.
 
 Edit that file and commit it; the next run picks it up. No code changes needed.
