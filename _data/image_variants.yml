@@ -3,6 +3,11 @@
     path: "/images/variants/1M0A1171-480.jpg"
   - width: 960
     path: "/images/variants/1M0A1171-960.jpg"
+"/images/1M0A1229_online.jpg":
+  - width: 480
+    path: "/images/variants/1M0A1229_online-480.jpg"
+  - width: 960
+    path: "/images/variants/1M0A1229_online-960.jpg"
 "/images/legacy/00002069m66.jpg":
   - width: 480
     path: "/images/variants/legacy/00002069m66-480.jpg"
