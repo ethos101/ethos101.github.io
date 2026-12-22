@@ -122,8 +122,10 @@ comparison is consistent with the forecast.
 | --- | --- | --- |
 | `_scripts/month.html` | no (ignored) | Intermediate render |
 | `_scripts/month_<mon>.png` | no (ignored) | Generated graphic |
+| `_scripts/thumb_<mon>.png` | no (ignored) | Generated 4:3 calendar thumbnail |
 | `_scripts/out.log` | no (ignored) | Last run log |
 | `images/month.png` | yes | Image shown on the post |
+| `images/month-thumb.png` | yes | Calendar-tile thumbnail for post cards |
 | `_includes/forecast_status.html` | yes | Text summary shown on the post |
 | `_posts/1900-01-01-about.md` | yes | Post date refreshed on each run |
 | `_scripts/history/*.json` | yes | Forecast history (one file per run) |

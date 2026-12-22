@@ -37,6 +37,10 @@ if [ -z "$latest" ]; then
     exit 1
 fi
 cp "$latest" "$REPO/images/month.png"
+latest_thumb=$(ls -t "$SCRIPT_DIR"/thumb_*.png 2>/dev/null | head -n1)
+if [ -n "$latest_thumb" ]; then
+    cp "$latest_thumb" "$REPO/images/month-thumb.png"
+fi
 
 # 3. Run verification to update accuracy report (writes to _includes/accuracy_report.html)
 ./verify_forecast.py --history-dir "$SCRIPT_DIR/history" >>"$OUT" 2>&1 || true
@@ -61,6 +65,7 @@ fi
 
 # 4. Commit and push published files (history + accuracy report are also updated).
 publish=(images/month.png "$INCLUDE")
+[ -f "$REPO/images/month-thumb.png" ] && publish+=("images/month-thumb.png")
 [ -f "$ABOUT" ] && publish+=("$ABOUT")
 # Add history directory and accuracy report if they changed
 [ -d "$SCRIPT_DIR/history" ] && publish+=("$SCRIPT_DIR/history")

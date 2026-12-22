@@ -34,6 +34,7 @@ _site
 # skycheck.py generated outputs (the published copy lives in images/month.png)
 _scripts/month.html
 _scripts/month_*.png
+_scripts/thumb_*.png
 _scripts/out.log
 
 # verify_forecast.py accuracy report (now stored in _scripts/history/ and _includes/)

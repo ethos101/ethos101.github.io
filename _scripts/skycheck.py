@@ -670,6 +670,8 @@ H = f'''<html><head><style>body{{margin:0;background:linear-gradient(#070b1f,#11
 html_path = os.path.join(HERE, "month.html")
 png_name = f"month_{LAB[:3].lower()}.png"
 png_path = os.path.join(HERE, png_name)
+thumb_name = f"thumb_{LAB[:3].lower()}.png"
+thumb_path = os.path.join(HERE, thumb_name)
 open(html_path, "w").write(H)
 
 if not os.path.exists(CHROME):
@@ -682,10 +684,15 @@ with sync_playwright() as pw:
     page.goto("file://" + html_path)
     page.wait_for_timeout(300)
     page.screenshot(path=png_path, full_page=True)
+    # Calendar-only 4:3 thumbnail for post cards.
+    page.add_style_tag(content=".sk, .c, .f, h2, .h2s { display: none; }")
+    page.set_viewport_size({"width": 1080, "height": 810})
+    page.screenshot(path=thumb_path)
     browser.close()
 
 print()
 print(f"Graphic: {png_path}")
+print(f"Thumbnail: {thumb_path}")
 if green_days:
     print("Green on the calendar: " + ", ".join(d.strftime("%a %-d") for d in green_days))
 else:

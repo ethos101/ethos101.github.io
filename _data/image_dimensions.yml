@@ -142,6 +142,9 @@
 "/images/legacy/trapezium.jpg":
   width: 600
   height: 399
+"/images/month-thumb.png":
+  width: 1080
+  height: 810
 "/images/month.png":
   width: 1080
   height: 2416
