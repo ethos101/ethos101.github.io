@@ -518,12 +518,59 @@ for lab2, az in (("N", 0), ("E", 90), ("S", 180), ("W", 270)):
     x, y = xy(5, az)
     sv += f'<text x="{x}" y="{y+12}" fill="#c9d3f5" font-size="36" font-weight="700" text-anchor="middle">{lab2}</text>'
 
-t8 = dt.datetime(Y, M, 15, 20, tzinfo=tz)
-ts = [dt.datetime(Y, M, 15, 18, 30, tzinfo=tz) + dt.timedelta(minutes=15 * i) for i in range(50)]
+# Find a real clear-ish night from the forecast to draw trails for, instead of mid-month (Dec 15)
+# We'll pick the first GO night in the forecast period, or fall back to a low-cloud night
+def ok(day):
+    """Check if a day is a GO night based on weather thresholds."""
+    tt = dt.datetime(day.year, day.month, day.day, 21, tzinfo=tz)
+    obs.date = ephem.Date(tt.astimezone(dt.timezone.utc).replace(tzinfo=None))
+    mn.compute(obs)
+    c, w, g, disagree, smoke = None, None, None, False, False
+    hrs = [W[k] for k in W if getattr(k, "tzinfo", None) and k.date() == day and 18 <= k.hour <= 23]
+    if hrs:
+        c = sum(x[5] for x in hrs) / len(hrs)
+        w = max(x[1] for x in hrs)
+        g = max(x[2] for x in hrs)
+        disagree = sum(1 for x in hrs if x[3] > 30 or x[4] > 10) > len(hrs) / 2
+        smoke = sum(1 for x in hrs if x[6]) > len(hrs) / 2
+    return c <= MAX_CLOUD and w < MAX_WIND and g < MAX_GUST and not disagree and not smoke
+
+clear_nights = [day for day in dates if ok(day)]
+if clear_nights:
+    demo_day = clear_nights[0]
+else:
+    # Fall back to the night with lowest cloud + wind, or today if nothing else available
+    best_day = None
+    best_score = float('inf')
+    for day in dates:
+        tt = dt.datetime(day.year, day.month, day.day, 21, tzinfo=tz)
+        obs.date = ephem.Date(tt.astimezone(dt.timezone.utc).replace(tzinfo=None))
+        mn.compute(obs)
+        c, w = None, None
+        hrs = [W[k] for k in W if getattr(k, "tzinfo", None) and k.date() == day and 18 <= k.hour <= 23]
+        if hrs:
+            c = sum(x[5] for x in hrs) / len(hrs)
+            w = max(x[1] for x in hrs)
+            score = c + w * 2  # weight wind more heavily
+            if score < best_score:
+                best_score = score
+                best_day = day
+    demo_day = best_day if best_day else today
+demo_tt = dt.datetime(demo_day.year, demo_day.month, demo_day.day, 21, tzinfo=tz)
+demo_obs = ephem.Date(demo_tt.astimezone(dt.timezone.utc).replace(tzinfo=None))
+demo_ts = [dt.datetime(demo_day.year, demo_day.month, demo_day.day, 18, tzinfo=tz) + dt.timedelta(minutes=15 * i) for i in range(50)]
+demo_dark, demo_t = [], demo_tt
+while demo_t < demo_tt + dt.timedelta(hours=19):
+    if alt(sun, demo_t) < -18:
+        demo_dark.append(demo_t)
+    demo_t += dt.timedelta(minutes=10)
+
+# Use demo_dark and demo_ts for trail drawing instead of hardcoded Dec 15 values
 for i, (f, _, wpath, n, ra, de, a, z, mo, _a_ap, _z_ap) in enumerate(rows):
     b = body(ra, de)
+    # Draw trails for the real clear night from forecast instead of mid-month
     segs = [[]]
-    for t in ts:
+    for t in demo_ts:
         al = alt(b, t)
         if al > 0:
             segs[-1].append(xy(al, math.degrees(b.az)))
@@ -532,17 +579,20 @@ for i, (f, _, wpath, n, ra, de, a, z, mo, _a_ap, _z_ap) in enumerate(rows):
     for sg in segs:
         if len(sg) > 1:
             sv += f'<polyline points="{" ".join(f"{x:.0f},{y:.0f}" for x,y in sg)}" fill="none" stroke="{COL[i]}" stroke-width="5" stroke-opacity=".9" stroke-linecap="round"/>'
-    upw = [t for t in [dt.datetime(Y, M, 15, 18, 30, tzinfo=tz) + dt.timedelta(minutes=10 * k) for k in range(76)] if alt(b, t) > 0]
+    # Use demo_dark for upw calculation instead of hardcoded Dec 15/16
+    upw = [t for t in demo_dark if alt(b, t) > 0]
     for th, lbl in ((upw[0], a), (upw[-1], z)) if upw else ():
         alh = alt(b, th)
         hx, hy = xy(alh, math.degrees(b.az))
         sv += f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="7" fill="{COL[i]}"/><text x="{hx+12:.0f}" y="{hy-10:.0f}" font-size="24" fill="{COL[i]}" font-weight="700">{lbl}</text>'
-    tm = dt.datetime(Y, M, 16, 0, tzinfo=tz)
+    # Midnight marker using demo_dark
+    tm = max(demo_dark, key=lambda t: alt(b, t)) if demo_dark else dt.datetime(Y, M, 15, 12, tzinfo=tz)
     am = alt(b, tm)
     if am > 0:
         mx, my = xy(am, math.degrees(b.az))
         sv += f'<rect x="{mx-9:.0f}" y="{my-9:.0f}" width="18" height="18" fill="none" stroke="#ffffff" stroke-width="3"/>'
-    tt = t8 if alt(b, t8) > 0 else max(ts, key=lambda t: alt(b, t))
+    # Demo point for 8 PM (mid-month reference)
+    tt = demo_tt if alt(b, demo_tt) > 0 else max(demo_ts, key=lambda t: alt(b, t))
     al = alt(b, tt)
     x, y = xy(al, math.degrees(b.az))
     sv += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="11" fill="{COL[i]}" stroke="#0b1230" stroke-width="3"/>'
@@ -565,8 +615,8 @@ H = f'''<html><head><style>body{{margin:0;background:linear-gradient(#070b1f,#11
 <h1>Go / No-Go</h1><div class="sub">{PLACE} · Deep-sky targets · {rng} · updated {today:%b %-d}</div>
 <div class="cal">{"".join(f'<div class="hd">{x}</div>' for x in "SMTWTFS")}{pad}{cells}</div>
 <div class="k"><span class="ch g2">Clear + calm</span><span class="ch y2">Iffy</span><span class="ch r2">No</span><span class="kt">Moon icon + when it rises/sets 6 PM–midnight · {icon("cloud")} weighted cloud % · {icon("wind")} wind mph · {icon("haze")} smoke/haze · green = 6–11 PM weighted average · yellow also means models disagree</span></div>
-<h2>Top 5 targets · sky at 8 PM</h2><div class="h2s">A short list: the 5 most fun deep-sky targets that are up after the sky is fully dark (sun 18° down, {dark[0].strftime('%-I:%M')} mid-month). Dots show 8 PM.</div><div class="sk">{sv}</div><div class="c">{key}</div>
-<div class="f"><div>{icon("clock")} Mid-month (~1 hr earlier by {LAB[:3]} {nd})</div><div>Map = looking straight up, N at top. Center = overhead. Trails = path through the dark night, labels = start/end of darkness or rise/set. White square = midnight.</div><div>{icon("moon")} = still visible with the moon up · Weather data: Open-Meteo (CC BY 4.0) · Forecast guidance only</div></div></div></body></html>'''
+<h2>Top 5 targets · sky at 8 PM</h2><div class="h2s">A short list: the 5 most fun deep-sky targets that are up after the sky is fully dark (sun 18° down, {dark[0].strftime('%-I:%M')} mid-month). Trails shown for a forecast night.</div><div class="sk">{sv}</div><div class="c">{key}</div>
+<div class="f"><div>{icon("clock")} Demo night ({demo_day.strftime("%b %-d")}) · trails for a forecast night</div><div>Map = looking straight up, N at top. Center = overhead. Trails = path through the dark night, labels = start/end of darkness or rise/set. White square = midnight.</div><div>{icon("moon")} = still visible with the moon up · Weather data: Open-Meteo (CC BY 4.0) · Forecast guidance only</div></div></div></body></html>'''
 
 html_path = os.path.join(HERE, "month.html")
 png_name = f"month_{LAB[:3].lower()}.png"
